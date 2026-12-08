@@ -169,6 +169,13 @@
       color: var(--ink);
     }
 
+    .period-selects {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
     .year-select {
       border: 1px solid var(--line-strong);
       background: var(--paper);
@@ -464,6 +471,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 8px;
     }
 
@@ -990,7 +999,23 @@
         <div class="ledger-summary">
           <div class="ledger-head">
             <div class="user-greeting" id="heroGreeting">ຜູ້ໃຊ້: -</div>
-            <select id="yearSelect" class="year-select" aria-label="ເລືອກປີ" onchange="renderHome()"></select>
+            <div class="period-selects">
+              <select id="homeMonthSelect" class="year-select" aria-label="ເລືອກເດືອນ" onchange="handleHomeMonthChange(this.value)">
+                <option value="01">ເດືອນ 1 (ມ.ກ.)</option>
+                <option value="02">ເດືອນ 2 (ກ.ພ.)</option>
+                <option value="03">ເດືອນ 3 (ມີ.ນ.)</option>
+                <option value="04">ເດືອນ 4 (ເມ.ສ.)</option>
+                <option value="05">ເດືອນ 5 (ພ.ພ.)</option>
+                <option value="06">ເດືອນ 6 (ມິ.ຖ.)</option>
+                <option value="07">ເດືອນ 7 (ກ.ລ.)</option>
+                <option value="08">ເດືອນ 8 (ສ.ຫ.)</option>
+                <option value="09">ເດືອນ 9 (ກ.ຍ.)</option>
+                <option value="10">ເດືອນ 10 (ຕ.ລ.)</option>
+                <option value="11">ເດືອນ 11 (ພ.ຈ.)</option>
+                <option value="12">ເດືອນ 12 (ທ.ວ.)</option>
+              </select>
+              <select id="yearSelect" class="year-select" aria-label="ເລືອກປີ" onchange="renderHome()"></select>
+            </div>
           </div>
 
           <div class="balance-main">
@@ -1031,7 +1056,7 @@
         </div>
 
         <div class="list-header">
-          <span class="list-title">ລາຍການຫຼ້າສຸດ</span>
+          <span class="list-title" id="homeRecentTitle">ລາຍການຫຼ້າສຸດ</span>
           <button type="button" class="link-more" onclick="openTab('docs')">ເບິ່ງທັງໝົດ →</button>
         </div>
 
@@ -1060,7 +1085,8 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
             <strong style="font-size:14.5px;">ທະບຽນລາຍການ &amp; ພິມບົດລາຍງານ</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <select id="docMonthSelect" class="month-pick" style="padding:5px 8px; font-size:12px;" aria-label="ເລືອກເດືອນ" onchange="selectedExpenseMonth = this.value; if(getEl('monthReportSelect')) getEl('monthReportSelect').value = this.value;">
+              <select id="docMonthSelect" class="month-pick" style="padding:5px 8px; font-size:12px;" aria-label="ເລືອກເດືອນ" onchange="syncSelectedMonth(this.value); renderDocs();">
+                <option value="all">ທຸກເດືອນ</option>
                 <option value="01">ເດືອນ 1 (ມ.ກ.)</option>
                 <option value="02">ເດືອນ 2 (ກ.ພ.)</option>
                 <option value="03">ເດືອນ 3 (ມີ.ນ.)</option>
@@ -1071,10 +1097,10 @@
                 <option value="08">ເດືອນ 8 (ສ.ຫ.)</option>
                 <option value="09">ເດືອນ 9 (ກ.ຍ.)</option>
                 <option value="10">ເດືອນ 10 (ຕ.ລ.)</option>
-                <option value="11" selected>ເດືອນ 11 (ພ.ຈ.)</option>
+                <option value="11">ເດືອນ 11 (ພ.ຈ.)</option>
                 <option value="12">ເດືອນ 12 (ທ.ວ.)</option>
               </select>
-              <button type="button" class="btn btn-primary btn-sm" onclick="openMonthlyExpenseReport(getEl('docMonthSelect')?.value || selectedExpenseMonth)">🧾 ໃບບິນເດືອນ</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openMonthlyExpenseReport(selectedExpenseMonth)">🧾 ໃບບິນເດືອນ</button>
               <button type="button" class="btn btn-sm" onclick="openYearlyExpenseReport()">📊 ລາຍງານປີ</button>
               <button type="button" class="btn btn-sm" onclick="exportCSV()">CSV</button>
             </div>
@@ -1234,7 +1260,7 @@
             <button type="button" class="btn btn-sm" onclick="pushSheet(true)">ສົ່ງຂໍ້ມູນ</button>
             <button type="button" class="btn btn-sm" onclick="copyShareUrl()">ຄັດລອກລິ້ງແຊ</button>
           </div>
-          <div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:6px;">ໂຄດ Google Apps Script:</div>
+          <div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:6px;">ໂຄດ Google Apps Script (ຮັກສາວັນທີເປັນຂໍ້ຄວາມ YYYY-MM-DD ບໍ່ໃຫ້ Google Sheet ແປງເປັນ Timezone/Serial):</div>
           <div id="scriptCodeBox" class="code-area"></div>
         </div>
 
@@ -1294,28 +1320,82 @@
     const STORAGE_KEY = 'household_finance_human_v1';
     const EMBEDDED_SHEET_URL = '';
 
+    // Apps Script helper that preserves YYYY-MM-DD dates as plain text using setNumberFormat('@')
+    // and safely converts Date objects or Google Sheets serial numbers without timezone drift.
     const SCRIPT_TEMPLATE = `const SHEET_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
+const TZ = Session.getScriptTimeZone() || SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Vientiane';
+
+function serialToYmd(serial) {
+  const num = Number(serial);
+  if (!isFinite(num) || num < 20000 || num > 80000) return '';
+  const utcMs = Date.UTC(1899, 11, 30) + Math.round(num) * 86400000;
+  return Utilities.formatDate(new Date(utcMs), 'UTC', 'yyyy-MM-dd');
+}
+
+function formatDateLocalYmd(val) {
+  if (val === null || val === undefined || val === '') return '';
+  if (val instanceof Date && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, TZ, 'yyyy-MM-dd');
+  }
+  if (typeof val === 'number') {
+    const fromSerial = serialToYmd(val);
+    if (fromSerial) return fromSerial;
+  }
+  const s = String(val).trim();
+  const isoMatch = s.match(/^(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})/);
+  if (isoMatch) {
+    return isoMatch[1] + '-' + String(Number(isoMatch[2])).padStart(2, '0') + '-' + String(Number(isoMatch[3])).padStart(2, '0');
+  }
+  const dmyMatch = s.match(/^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})/);
+  if (dmyMatch) {
+    return dmyMatch[3] + '-' + String(Number(dmyMatch[2])).padStart(2, '0') + '-' + String(Number(dmyMatch[1])).padStart(2, '0');
+  }
+  if (/^\\d{5}$/.test(s)) {
+    const fromSerialStr = serialToYmd(Number(s));
+    if (fromSerialStr) return fromSerialStr;
+  }
+  return s;
+}
+
 function getSheet(name) {
   const ss = SpreadsheetApp.openById(SHEET_ID);
   return ss.getSheetByName(name) || ss.insertSheet(name);
 }
+
 function sheetToObjects(sheet) {
   const values = sheet.getDataRange().getValues();
   if (values.length < 2) return [];
   const headers = values[0];
   return values.slice(1).filter(r => r.some(c => c !== '')).map(r => {
     const o = {};
-    headers.forEach((h, i) => o[h] = r[i]);
+    headers.forEach((h, i) => {
+      const cell = r[i];
+      if (h === 'date' || cell instanceof Date) {
+        o[h] = formatDateLocalYmd(cell);
+      } else {
+        o[h] = cell;
+      }
+    });
     return o;
   });
 }
+
 function replaceRows(sheet, headers, records) {
   sheet.clearContents();
   sheet.appendRow(headers);
   if (!records || !records.length) return;
-  const rows = records.map(rec => headers.map(h => rec[h] ?? ''));
-  sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  const dateColIdx = headers.indexOf('date');
+  const rows = records.map(rec => headers.map(h => {
+    if (h === 'date') return formatDateLocalYmd(rec[h]);
+    return rec[h] ?? '';
+  }));
+  const range = sheet.getRange(2, 1, rows.length, headers.length);
+  range.setValues(rows);
+  if (dateColIdx !== -1) {
+    sheet.getRange(2, dateColIdx + 1, rows.length, 1).setNumberFormat('@');
+  }
 }
+
 function doGet() {
   return ContentService.createTextOutput(JSON.stringify({
     ok: true,
@@ -1324,6 +1404,7 @@ function doGet() {
     auditLogs: sheetToObjects(getSheet('AuditLogs'))
   })).setMimeType(ContentService.MimeType.JSON);
 }
+
 function doPost(e) {
   const data = JSON.parse(e.postData.contents);
   if (Array.isArray(data.transactions)) {
@@ -1397,13 +1478,18 @@ function doPost(e) {
       ]
     };
 
+    const MONTH_NAMES_FULL = ['ມັງກອນ','ກຸມພາ','ມີນາ','ເມສາ','ພຶດສະພາ','ມິຖຸນາ','ກໍລະກົດ','ສິງຫາ','ກັນຍາ','ຕຸລາ','ພະຈິກ','ທັນວາ'];
+    const MONTH_NAMES_SHORT = ['ມ.ກ.','ກ.ພ.','ມີ.ນ.','ເມ.ສ.','ພ.ພ.','ມິ.ຖ.','ກ.ລ.','ສ.ຫ.','ກ.ຍ.','ຕ.ລ.','ພ.ຈ.','ທ.ວ.'];
+
     let memState = null;
     let state = loadState();
     let homeChip = 'all';
     let docChip = 'all';
     let pendingConfirmCallback = null;
-    let selectedExpenseMonth = '12';
+    let selectedExpenseMonth = getLocalTodayYmd().slice(5, 7);
     let lastSyncedAt = '';
+    let lastLocalEditTimestamp = 0;
+    let isSyncingSheet = false;
     let autoRefreshTimer = null;
     let currentDocExportSpec = null;
     let currentReportMode = 'month';
@@ -1411,25 +1497,119 @@ function doPost(e) {
     const setText = (id, v) => { const el = getEl(id); if (el) el.textContent = v; };
     const setHtml = (id, h) => { const el = getEl(id); if (el) el.innerHTML = h; };
 
+    function getLocalTodayYmd() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function serialDateToYmd(serialVal) {
+      const num = Number(serialVal);
+      if (!Number.isFinite(num) || num < 20000 || num > 80000) return '';
+      const dt = new Date(Date.UTC(1899, 11, 30) + Math.round(num) * 86400000);
+      if (isNaN(dt.getTime())) return '';
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // Normalizes date inputs (ISO string, DD/MM/YYYY, Date object, or Sheets serial) to strict YYYY-MM-DD
+    function normalizeYmdDate(rawDate, fallback = '') {
+      if (rawDate === null || rawDate === undefined || rawDate === '') {
+        return fallback || getLocalTodayYmd();
+      }
+
+      if (typeof rawDate === 'number') {
+        const fromNum = serialDateToYmd(rawDate);
+        if (fromNum) return fromNum;
+      }
+
+      if (rawDate instanceof Date && !isNaN(rawDate.getTime())) {
+        const y = rawDate.getFullYear();
+        const m = String(rawDate.getMonth() + 1).padStart(2, '0');
+        const d = String(rawDate.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      const s = String(rawDate).trim();
+      if (!s) return fallback || getLocalTodayYmd();
+
+      // Match YYYY-MM-DD or YYYY/MM/DD first (avoids UTC-to-local day shift on ISO date strings)
+      const ymdMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:$|T|\s)/);
+      if (ymdMatch) {
+        const y = ymdMatch[1];
+        const m = String(Number(ymdMatch[2])).padStart(2, '0');
+        const d = String(Number(ymdMatch[3])).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      // Match DD/MM/YYYY or DD-MM-YYYY
+      const dmyMatch = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+      if (dmyMatch) {
+        const y = dmyMatch[3];
+        const m = String(Number(dmyMatch[2])).padStart(2, '0');
+        const d = String(Number(dmyMatch[1])).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      // Match 5-digit Google Sheets serial string
+      if (/^\d{5}$/.test(s)) {
+        const fromSerialStr = serialDateToYmd(Number(s));
+        if (fromSerialStr) return fromSerialStr;
+      }
+
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      return fallback || getLocalTodayYmd();
+    }
+
     function extractYear(tx) {
-      const m = String(tx?.date || '').trim().match(/^(\d{4})/);
-      return m ? Number(m[1]) : 2026;
+      const norm = normalizeYmdDate(tx?.date, getLocalTodayYmd());
+      const m = norm.match(/^(\d{4})/);
+      return m ? Number(m[1]) : new Date().getFullYear();
     }
 
     function extractMonth(tx) {
-      const m = String(tx?.date || '').trim().match(/^\d{4}[-/](\d{2})/);
-      if (m) {
-        const num = Number(m[1]);
-        if (num >= 1 && num <= 12) return String(num).padStart(2, '0');
-      }
-      return '';
+      const norm = normalizeYmdDate(tx?.date, '');
+      const m = norm.match(/^\d{4}-(\d{2})-\d{2}$/);
+      return m ? m[1] : '';
     }
 
     function formatDisplayDate(rawDate) {
-      const s = String(rawDate || '').trim();
-      const iso = s.match(/^(\d{4})[-/](\d{2})[-/](\d{2})/);
-      if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-      return s || '2026-11-24';
+      return normalizeYmdDate(rawDate, getLocalTodayYmd());
+    }
+
+    function syncSelectedMonth(monthCode) {
+      if (/^(0[1-9]|1[0-2])$/.test(monthCode)) {
+        selectedExpenseMonth = monthCode;
+      }
+      if (getEl('homeMonthSelect') && /^(0[1-9]|1[0-2])$/.test(selectedExpenseMonth)) {
+        getEl('homeMonthSelect').value = selectedExpenseMonth;
+      }
+      if (getEl('docMonthSelect')) {
+        if (monthCode === 'all') {
+          getEl('docMonthSelect').value = 'all';
+        } else if (/^(0[1-9]|1[0-2])$/.test(selectedExpenseMonth)) {
+          getEl('docMonthSelect').value = selectedExpenseMonth;
+        }
+      }
+      if (getEl('monthReportSelect') && /^(0[1-9]|1[0-2])$/.test(selectedExpenseMonth)) {
+        getEl('monthReportSelect').value = selectedExpenseMonth;
+      }
+    }
+
+    function handleHomeMonthChange(monthCode) {
+      syncSelectedMonth(monthCode);
+      renderHome();
     }
 
     function normalizeTransaction(tx) {
@@ -1438,6 +1618,7 @@ function doPost(e) {
       const inferredType = validTypes.includes(s.type)
         ? s.type
         : (s.status === 'pending' || s.status === 'reviewing' ? 'request' : 'expense');
+      const cleanDate = normalizeYmdDate(s.date, getLocalTodayYmd());
       const copy = {
         id: String(s.id || 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         code: String(s.code || 'EXP-2026-000'),
@@ -1445,7 +1626,7 @@ function doPost(e) {
         status: String(s.status || (inferredType === 'income' ? 'cash' : (inferredType === 'request' ? 'pending' : 'paid'))),
         title: String(s.title || 'ລາຍການບໍ່ມີຊື່'),
         amount: Number.isFinite(Number(s.amount)) ? Number(s.amount) : 0,
-        date: formatDisplayDate(s.date),
+        date: cleanDate,
         category: String(s.category || 'ອື່ນໆ'),
         requester: String(s.requester || 'ສະມາຊິກ 1'),
         approver: String(s.approver || ''),
@@ -1631,6 +1812,8 @@ function doPost(e) {
     }
 
     function saveState() {
+      lastLocalEditTimestamp = Date.now();
+      state.transactions = state.transactions.map(normalizeTransaction);
       memState = JSON.parse(JSON.stringify(state));
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
@@ -1782,8 +1965,7 @@ function doPost(e) {
       setText('heroGreeting', `ຜູ້ໃຊ້: ${u.displayName || u.username}`);
       setText('scriptCodeBox', SCRIPT_TEMPLATE);
       if (getEl('sheetUrl')) getEl('sheetUrl').value = state.sheetUrl || '';
-      if (getEl('monthReportSelect')) getEl('monthReportSelect').value = selectedExpenseMonth;
-      if (getEl('docMonthSelect')) getEl('docMonthSelect').value = selectedExpenseMonth;
+      syncSelectedMonth(selectedExpenseMonth);
       updateHeader();
       resetForm('request');
       renderAll();
@@ -1873,6 +2055,7 @@ function doPost(e) {
     function txRowHTML(tx) {
       const isIncome = tx.type === 'income';
       const isRequest = tx.type === 'request';
+      const cleanDate = formatDisplayDate(tx.date);
       const personText = isIncome
         ? `ຜູ້ບັນທຶກ: ${tx.requester}`
         : (isRequest
@@ -1911,7 +2094,7 @@ function doPost(e) {
           <div class="tx-row-top">
             <div>
               <div class="tx-name">${tx.title}</div>
-              <div class="tx-sub">${tx.date} • ${tx.category} • ${personText}</div>
+              <div class="tx-sub">${cleanDate} • ${tx.category} • ${personText}</div>
             </div>
             <div class="${isIncome ? 'amt-in' : 'amt-ex'}" style="${tx.status === 'cancelled' || tx.status === 'rejected' ? 'opacity:0.5; text-decoration:line-through;' : ''}">
               ${isIncome ? '+' : '-'}${kip(tx.amount)}
@@ -1939,15 +2122,16 @@ function doPost(e) {
 
     function getSelectedYearValue() {
       const ySel = getEl('yearSelect');
-      const v = ySel ? Number(ySel.value) : 2026;
-      return Number.isFinite(v) && v > 0 ? v : 2026;
+      const v = ySel ? Number(ySel.value) : new Date().getFullYear();
+      return Number.isFinite(v) && v > 0 ? v : new Date().getFullYear();
     }
 
     function renderHome() {
       const allTx = state.transactions.map(normalizeTransaction);
-      const years = Array.from(new Set([2026, ...allTx.map(extractYear)])).sort((a, b) => b - a);
+      const currentYear = new Date().getFullYear();
+      const years = Array.from(new Set([currentYear, ...allTx.map(extractYear)])).sort((a, b) => b - a);
       const ySel = getEl('yearSelect');
-      let yr = 2026;
+      let yr = currentYear;
       if (ySel) {
         const curY = Number(ySel.value) || years[0];
         ySel.innerHTML = years.map((y) => `<option value="${y}">ປີ ${y}</option>`).join('');
@@ -1955,10 +2139,17 @@ function doPost(e) {
         yr = Number(ySel.value) || years[0];
       }
 
+      const activeMonth = /^(0[1-9]|1[0-2])$/.test(selectedExpenseMonth) ? selectedExpenseMonth : getLocalTodayYmd().slice(5, 7);
+      selectedExpenseMonth = activeMonth;
+      if (getEl('homeMonthSelect')) getEl('homeMonthSelect').value = activeMonth;
+      const monthLabel = MONTH_NAMES_FULL[Number(activeMonth) - 1] || activeMonth;
+
       const yearTx = allTx.filter((t) => extractYear(t) === yr);
-      const inc = yearTx.filter(isIncomeInScope).reduce((s, t) => s + Number(t.amount || 0), 0);
-      const exp = yearTx.filter(isExpenseInScope).reduce((s, t) => s + Number(t.amount || 0), 0);
-      const pending = allTx.filter(isPendingExpense).length;
+      const monthTx = yearTx.filter((t) => extractMonth(t) === activeMonth);
+
+      const inc = monthTx.filter(isIncomeInScope).reduce((s, t) => s + Number(t.amount || 0), 0);
+      const exp = monthTx.filter(isExpenseInScope).reduce((s, t) => s + Number(t.amount || 0), 0);
+      const pending = monthTx.filter(isPendingExpense).length;
 
       setText('statBalance', kip(inc - exp));
       setText('statIncome', kip(inc));
@@ -1968,11 +2159,13 @@ function doPost(e) {
       setText(
         'homeBudgetAlertText',
         exp > inc
-          ? `⚠️ ລາຍຈ່າຍປີ ${yr} ເກີນລາຍຮັບ ${kip(exp - inc)}`
-          : `✓ ຍອດປີ ${yr} ປົກກະຕິ (ຄົງເຫຼືອ ${kip(inc - exp)})`
+          ? `⚠️ ລາຍຈ່າຍເດືອນ ${monthLabel} ${yr} ເກີນລາຍຮັບ ${kip(exp - inc)}`
+          : `✓ ຍອດເດືອນ ${monthLabel} ${yr} ປົກກະຕິ (ຄົງເຫຼືອ ${kip(inc - exp)})`
       );
 
-      let list = allTx.slice();
+      setText('homeRecentTitle', `ລາຍການຫຼ້າສຸດ (ເດືອນ ${monthLabel} ${yr})`);
+
+      let list = monthTx.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
       if (homeChip !== 'all') list = list.filter((t) => t.status === homeChip);
       list = list.slice(0, 8);
 
@@ -1980,16 +2173,18 @@ function doPost(e) {
         'homeTxList',
         list.length
           ? `<div class="tx-journal">${list.map(txRowHTML).join('')}</div>`
-          : `<div class="panel empty-box">ບໍ່ມີລາຍການໃນໝວດນີ້</div>`
+          : `<div class="panel empty-box">ບໍ່ມີລາຍການໃນເດືອນ ${monthLabel} ${yr}</div>`
       );
     }
 
     function renderDocs() {
       const q = (getEl('docSearch')?.value || '').trim().toLowerCase();
       const tp = getEl('docTypeFilter')?.value || 'all';
+      const mFilter = getEl('docMonthSelect')?.value || selectedExpenseMonth || 'all';
       document.querySelectorAll('#docChips .ftab').forEach((el) => el.classList.toggle('active', el.dataset.dchip === docChip));
 
       const filtered = state.transactions.map(normalizeTransaction).filter((t) => {
+        if (mFilter !== 'all' && extractMonth(t) !== mFilter) return false;
         if (docChip !== 'all' && t.status !== docChip) return false;
         if (tp !== 'all' && t.type !== tp) return false;
         if (q && !`${t.code} ${t.title} ${t.requester} ${t.category} ${t.note || ''}`.toLowerCase().includes(q)) return false;
@@ -2071,7 +2266,7 @@ function doPost(e) {
       if (getEl('txType')) getEl('txType').value = cleanType;
       getEl('txTypeField')?.classList.toggle('hidden', Boolean(lockTypeField));
       syncFormByType(statusPreset);
-      if (getEl('txDate')) getEl('txDate').value = new Date().toISOString().slice(0, 10);
+      if (getEl('txDate')) getEl('txDate').value = getLocalTodayYmd();
       if (getEl('txAmount')) getEl('txAmount').value = '';
       if (getEl('txTitle')) getEl('txTitle').value = '';
       if (getEl('txUrgency')) getEl('txUrgency').value = '';
@@ -2089,7 +2284,8 @@ function doPost(e) {
     }
 
     function nextCode(type, dateStr) {
-      const yr = typeof dateStr === 'string' && dateStr.length >= 4 ? dateStr.slice(0, 4) : '2026';
+      const cleanDate = normalizeYmdDate(dateStr, getLocalTodayYmd());
+      const yr = cleanDate.slice(0, 4);
       const pre = type === 'income' ? 'INC' : (type === 'request' ? 'REQ' : 'EXP');
       const n = state.transactions.filter((t) => String(t.code || '').startsWith(`${pre}-${yr}`)).length + 1;
       return `${pre}-${yr}-${String(n).padStart(3, '0')}`;
@@ -2097,43 +2293,48 @@ function doPost(e) {
 
     getEl('txForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id = getEl('txId')?.value || '';
-      const type = getEl('txType')?.value || 'request';
-      const status = getEl('txStatus')?.value || (type === 'income' ? 'cash' : (type === 'expense' ? 'paid' : 'pending'));
-      const date = getEl('txDate')?.value || new Date().toISOString().slice(0, 10);
-      const amount = Number(getEl('txAmount')?.value || 0);
-      const title = (getEl('txTitle')?.value || '').trim();
-      const category = getEl('txCategory')?.value || 'ອື່ນໆ';
-      const requester = getEl('txRequester')?.value || 'ສະມາຊິກ 1';
-      const urgency = type === 'request' ? (getEl('txUrgency')?.value || '').trim() : '';
-      const receiptNo = (getEl('txReceipt')?.value || '').trim();
-      const note = (getEl('txNote')?.value || '').trim();
-      const u = me();
-      const actorName = u ? u.displayName : requester;
+      try {
+        const id = getEl('txId')?.value || '';
+        const type = getEl('txType')?.value || 'request';
+        const status = getEl('txStatus')?.value || (type === 'income' ? 'cash' : (type === 'expense' ? 'paid' : 'pending'));
+        const rawDateVal = getEl('txDate')?.value || '';
+        const date = normalizeYmdDate(rawDateVal, getLocalTodayYmd());
+        const amount = Number(getEl('txAmount')?.value || 0);
+        const title = (getEl('txTitle')?.value || '').trim();
+        const category = getEl('txCategory')?.value || 'ອື່ນໆ';
+        const requester = getEl('txRequester')?.value || 'ສະມາຊິກ 1';
+        const urgency = type === 'request' ? (getEl('txUrgency')?.value || '').trim() : '';
+        const receiptNo = (getEl('txReceipt')?.value || '').trim();
+        const note = (getEl('txNote')?.value || '').trim();
+        const u = me();
+        const actorName = u ? u.displayName : requester;
 
-      const mPart = extractMonth({ date });
-      if (mPart) selectedExpenseMonth = mPart;
+        const mPart = extractMonth({ date });
+        if (mPart) syncSelectedMonth(mPart);
 
-      if (id) {
-        const idx = state.transactions.findIndex((t) => t.id === id);
-        if (idx !== -1) {
-          const old = state.transactions[idx];
-          const approver = type !== 'income' && ['approved', 'paid', 'rejected'].includes(status) ? old.approver || actorName : '';
-          state.transactions[idx] = normalizeTransaction({ ...old, type, status, date, amount, title, category, requester, approver, urgency, receiptNo, note });
-          logAction('ແກ້ໄຂລາຍການ', `${old.code} - ${title}`);
+        if (id) {
+          const idx = state.transactions.findIndex((t) => t.id === id);
+          if (idx !== -1) {
+            const old = state.transactions[idx];
+            const approver = type !== 'income' && ['approved', 'paid', 'rejected'].includes(status) ? old.approver || actorName : '';
+            state.transactions[idx] = normalizeTransaction({ ...old, type, status, date, amount, title, category, requester, approver, urgency, receiptNo, note });
+            logAction('ແກ້ໄຂລາຍການ', `${old.code} - ${title} (${date})`);
+          }
+        } else {
+          const code = nextCode(type, date);
+          const approver = type !== 'income' && ['approved', 'paid', 'rejected'].includes(status) ? actorName : '';
+          state.transactions.unshift(normalizeTransaction({ id: 't_' + Date.now(), code, type, status, title, amount, date, category, requester, approver, urgency, receiptNo, note }));
+          logAction('ສ້າງລາຍການ', `${code} - ${title} (${date}, ${kip(amount)})`);
         }
-      } else {
-        const code = nextCode(type, date);
-        const approver = type !== 'income' && ['approved', 'paid', 'rejected'].includes(status) ? actorName : '';
-        state.transactions.unshift(normalizeTransaction({ id: 't_' + Date.now(), code, type, status, title, amount, date, category, requester, approver, urgency, receiptNo, note }));
-        logAction('ສ້າງລາຍການ', `${code} - ${title} (${kip(amount)})`);
-      }
 
-      saveState();
-      toast('ບັນທຶກລົງບັນຊີແລ້ວ');
-      resetForm('request');
-      openTab('home');
-      if (state.sheetUrl) await pushSheet(false);
+        saveState();
+        toast(`ບັນທຶກວັນທີ ${date} ລົງບັນຊີແລ້ວ`);
+        resetForm('request');
+        openTab('home');
+        if (state.sheetUrl) await pushSheet(false);
+      } catch (err) {
+        toast('ບັນທຶກລາຍການບໍ່ສຳເລັດ');
+      }
     });
 
     function editTx(id) {
@@ -2144,7 +2345,7 @@ function doPost(e) {
       if (getEl('txId')) getEl('txId').value = t.id;
       if (getEl('txType')) getEl('txType').value = t.type;
       syncFormByType(t.status);
-      if (getEl('txDate')) getEl('txDate').value = t.date;
+      if (getEl('txDate')) getEl('txDate').value = normalizeYmdDate(t.date, getLocalTodayYmd());
       if (getEl('txAmount')) getEl('txAmount').value = t.amount;
       if (getEl('txTitle')) getEl('txTitle').value = t.title;
       if (getEl('txCategory')) getEl('txCategory').value = t.category;
@@ -2192,12 +2393,13 @@ function doPost(e) {
       const titleDoc = isIncome ? 'ໃບສຳຄັນຮັບເງິນ' : (isRequest ? 'ໃບຂໍເບີກຈ່າຍ' : 'ໃບສຳຄັນຈ່າຍ');
       const leftSigner = isIncome ? t.requester : (t.approver || '................');
       const rightSigner = t.requester;
+      const cleanDate = formatDisplayDate(t.date);
 
       currentDocExportSpec = {
         filename: `${t.code}.png`,
         accent: '#1f3a52',
         title: titleDoc,
-        subtitle: `ເລກທີ: ${t.code} • ວັນທີ: ${t.date}`,
+        subtitle: `ເລກທີ: ${t.code} • ວັນທີ: ${cleanDate}`,
         summaryCards: [
           { label: 'ຈຳນວນເງິນ', value: kip(t.amount), color: isIncome ? '#1b6b45' : '#b83227', bg: '#f7f5f0' },
           { label: 'ສະຖານະ', value: statusLabel(t.status), color: '#1e2421', bg: '#f7f5f0' }
@@ -2220,7 +2422,7 @@ function doPost(e) {
 
       setHtml('voucherPrintBody', `
         <div class="voucher">
-          <div class="a4-page-header"><span>ເລກທີ: ${t.code}</span><span>ວັນທີ: ${t.date}</span></div>
+          <div class="a4-page-header"><span>ເລກທີ: ${t.code}</span><span>ວັນທີ: ${cleanDate}</span></div>
           <div style="text-align:center; border-bottom:1.5px solid #1f2937; padding-bottom:8px; margin-bottom:10px;">
             <div style="font-size:15px; font-weight:700;">${titleDoc}</div>
           </div>
@@ -2238,9 +2440,8 @@ function doPost(e) {
     }
 
     function buildReportPickerControls(mode, activeMonth, activeYear) {
-      const mNamesFull = ['ມັງກອນ','ກຸມພາ','ມີນາ','ເມສາ','ພຶດສະພາ','ມິຖຸນາ','ກໍລະກົດ','ສິງຫາ','ກັນຍາ','ຕຸລາ','ພະຈິກ','ທັນວາ'];
-      const years = Array.from(new Set([2026, ...state.transactions.map(extractYear)])).sort((a, b) => b - a);
-      const monthOptions = mNamesFull.map((mName, idx) => {
+      const years = Array.from(new Set([new Date().getFullYear(), ...state.transactions.map(extractYear)])).sort((a, b) => b - a);
+      const monthOptions = MONTH_NAMES_FULL.map((mName, idx) => {
         const mCode = String(idx + 1).padStart(2, '0');
         return `<option value="${mCode}" ${mCode === activeMonth ? 'selected' : ''}>ເດືອນ ${idx + 1} (${mName})</option>`;
       }).join('');
@@ -2254,7 +2455,7 @@ function doPost(e) {
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             ${mode === 'month'
-              ? `<select class="month-pick" aria-label="ເລືອກເດືອນ" onchange="selectedExpenseMonth = this.value; openMonthlyExpenseReport(this.value);">${monthOptions}</select>`
+              ? `<select class="month-pick" aria-label="ເລືອກເດືອນ" onchange="syncSelectedMonth(this.value); openMonthlyExpenseReport(this.value);">${monthOptions}</select>`
               : ''}
             <select class="month-pick" aria-label="ເລືອກປີ" onchange="syncYearFromReport(this.value, '${mode}')">${yearOptions}</select>
           </div>
@@ -2272,10 +2473,9 @@ function doPost(e) {
 
     function openMonthlyExpenseReport(monthStr = selectedExpenseMonth) {
       currentReportMode = 'month';
-      const mNamesFull = ['ມັງກອນ','ກຸມພາ','ມີນາ','ເມສາ','ພຶດສະພາ','ມິຖຸນາ','ກໍລະກົດ','ສິງຫາ','ກັນຍາ','ຕຸລາ','ພະຈິກ','ທັນວາ'];
-      const safeMonth = /^(0[1-9]|1[0-2])$/.test(monthStr) ? monthStr : '12';
-      selectedExpenseMonth = safeMonth;
-      const monthName = mNamesFull[Number(safeMonth) - 1];
+      const safeMonth = /^(0[1-9]|1[0-2])$/.test(monthStr) ? monthStr : getLocalTodayYmd().slice(5, 7);
+      syncSelectedMonth(safeMonth);
+      const monthName = MONTH_NAMES_FULL[Number(safeMonth) - 1];
       const yr = getSelectedYearValue();
 
       const allTx = state.transactions.map(normalizeTransaction);
@@ -2349,7 +2549,6 @@ function doPost(e) {
 
     function openYearlyExpenseReport() {
       currentReportMode = 'year';
-      const mNamesShort = ['ມ.ກ.','ກ.ພ.','ມີ.ນ.','ເມ.ສ.','ພ.ພ.','ມິ.ຖ.','ກ.ລ.','ສ.ຫ.','ກ.ຍ.','ຕ.ລ.','ພ.ຈ.','ທ.ວ.'];
       const yr = getSelectedYearValue();
       const allTx = state.transactions.map(normalizeTransaction);
       const yearIncomes = allTx.filter((t) => extractYear(t) === yr && isIncomeInScope(t));
@@ -2367,7 +2566,7 @@ function doPost(e) {
         csvBtn.onclick = () => exportCSV();
       }
 
-      const monthRows = mNamesShort.map((mLabel, idx) => {
+      const monthRows = MONTH_NAMES_SHORT.map((mLabel, idx) => {
         const mStr = String(idx + 1).padStart(2, '0');
         const mInc = yearIncomes.filter((t) => extractMonth(t) === mStr).reduce((s, t) => s + Number(t.amount || 0), 0);
         const mExp = yearExpenses.filter((t) => extractMonth(t) === mStr).reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -2693,32 +2892,50 @@ function doPost(e) {
       else toast('ພ້ອມໃຊ້ງານ (ໃນເຄື່ອງ)');
     }
 
+    // Prevents background pullSheet from overwriting recent local edits within 12 seconds
     async function pullSheet(show) {
-      if (!state.sheetUrl) return;
+      if (!state.sheetUrl || isSyncingSheet) return;
+      if (!show && Date.now() - lastLocalEditTimestamp < 12000) return;
+      isSyncingSheet = true;
       try {
         const r = await fetch(state.sheetUrl);
         const d = await r.json();
         if (d.ok) {
-          if (Array.isArray(d.transactions) && d.transactions.length) state.transactions = d.transactions.map(normalizeTransaction);
+          if (Array.isArray(d.transactions) && d.transactions.length) {
+            state.transactions = d.transactions.map(normalizeTransaction);
+            const latestMonth = extractMonth(state.transactions[0]);
+            if (latestMonth) syncSelectedMonth(latestMonth);
+          }
           if (Array.isArray(d.users) && d.users.length) state.users = d.users;
           if (Array.isArray(d.auditLogs) && d.auditLogs.length) state.auditLogs = d.auditLogs;
           lastSyncedAt = new Date().toLocaleTimeString('lo-LA');
-          saveState();
+          memState = JSON.parse(JSON.stringify(state));
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           renderAll();
           if (show) toast('ດຶງຂໍ້ມູນສຳເລັດ');
         }
       } catch (e) {
         if (show) toast('ດຶງຂໍ້ມູນບໍ່ສຳເລັດ');
+      } finally {
+        isSyncingSheet = false;
       }
     }
 
     async function pushSheet(show) {
-      if (!state.sheetUrl) return;
+      if (!state.sheetUrl || isSyncingSheet) return;
+      isSyncingSheet = true;
       try {
+        const cleanTransactions = state.transactions.map((t) => {
+          const norm = normalizeTransaction(t);
+          return {
+            ...norm,
+            date: normalizeYmdDate(norm.date, getLocalTodayYmd())
+          };
+        });
         const r = await fetch(state.sheetUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ transactions: state.transactions, users: state.users, auditLogs: state.auditLogs })
+          body: JSON.stringify({ transactions: cleanTransactions, users: state.users, auditLogs: state.auditLogs })
         });
         const d = await r.json();
         if (d.ok) {
@@ -2728,12 +2945,14 @@ function doPost(e) {
         }
       } catch (e) {
         if (show) toast('ສົ່ງຂໍ້ມູນບໍ່ສຳເລັດ');
+      } finally {
+        isSyncingSheet = false;
       }
     }
 
     function startAutoRefresh() {
       clearInterval(autoRefreshTimer);
-      autoRefreshTimer = setInterval(() => { if (state.sheetUrl && me()) pullSheet(false); }, 20000);
+      autoRefreshTimer = setInterval(() => { if (state.sheetUrl && me() && !isSyncingSheet) pullSheet(false); }, 20000);
     }
 
     function copyShareUrl() {
@@ -2744,7 +2963,7 @@ function doPost(e) {
     function exportCSV() {
       const h = ['Code', 'Date', 'Type', 'Status', 'Title', 'Category', 'Amount', 'Requester', 'Approver'];
       const rows = state.transactions.map((t) =>
-        [t.code, t.date, t.type, t.status, t.title, t.category, t.amount, t.requester, t.approver || '']
+        [t.code, formatDisplayDate(t.date), t.type, t.status, t.title, t.category, t.amount, t.requester, t.approver || '']
           .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')
       );
       const csvText = '\ufeff' + [h.join(','), ...rows].join('\n');
