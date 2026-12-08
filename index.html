@@ -1469,9 +1469,6 @@ function doPost(e) {
     function buildSignatureBlockHtml(leftTitle, leftName, rightTitle, rightName) {
       return `
         <div class="a4-signature-footer" style="margin-top:auto; padding-top:24px;">
-          <div style="font-size:10.5px; color:#6b7280; text-align:right; margin-bottom:8px;">
-            ລາຍເຊັນສະເພາະໜ້າສຸດທ້າຍຂອງເອກະສານ (A4)
-          </div>
           <div class="sig-row" style="margin-top:18px; gap:24px;">
             <div><div>${leftTitle || 'ຜູ້ອະນຸມັດ/ຮັບຮອງ'}</div><div class="sig-line" style="margin-top:46px; padding-top:6px;">${leftName || '................'}</div></div>
             <div><div>${rightTitle || 'ຜູ້ສະຫຼຸບ'}</div><div class="sig-line" style="margin-top:46px; padding-top:6px;">${rightName || '................'}</div></div>
@@ -1600,7 +1597,7 @@ function doPost(e) {
           <div class="a4-sheet-page${singleClass}">
             <div>
               <div class="a4-page-header">
-                <span>ຂະໜາດ A4 (ແນວຕັ້ງ)</span>
+                <span></span>
                 <span><strong>ໜ້າທີ ${pIdx + 1} / ${totalPages}</strong></span>
               </div>
               ${headerBlock}
@@ -2461,8 +2458,6 @@ function doPost(e) {
 
           ctx.fillStyle = '#4e6357';
           ctx.font = `12px ${fontFamily}`;
-          ctx.textAlign = 'left';
-          ctx.fillText('ຂະໜາດ A4 (ແນວຕັ້ງ)', pad, 38);
           ctx.textAlign = 'right';
           ctx.fillText(`ໜ້າທີ ${pIdx + 1} / ${totalPages}`, width - pad, 38);
 
