@@ -9,7 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* ໂทนສີເງິນດອລລາ (Dollar Green & Crisp Treasury Paper) */
       --paper: #eef3ee;
       --sheet: #fbfdfb;
       --ink: #16261d;
@@ -53,7 +52,6 @@
       display: none !important;
     }
 
-    /* Top Header - ຮູບແບບປຶ້ມບັນຊີສ່ວນຕົວ */
     .topbar {
       position: sticky;
       top: 0;
@@ -146,7 +144,6 @@
       padding: 14px;
     }
 
-    /* ກ່ອງສະຫຼຸບຍອດແບບປຶ້ມບັນຊີ */
     .ledger-summary {
       background: var(--sheet);
       border: 1px solid var(--line-strong);
@@ -251,10 +248,9 @@
       flex-wrap: wrap;
     }
 
-    /* ແຖບປຸ່ມໃຊ້ງານຫຼັກ */
     .action-strip {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -351,7 +347,6 @@
       margin-bottom: 10px;
     }
 
-    /* Login, Panels, Buttons, Inputs & Transaction Rows */
     .login-wrap {
       min-height: 100vh;
       display: flex;
@@ -690,7 +685,6 @@
       flex-wrap: wrap;
     }
 
-    /* Modal & A4 Report */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -1025,10 +1019,10 @@
           </div>
         </div>
 
-        <div class="action-strip" style="grid-template-columns: repeat(3, 1fr);">
-          <button type="button" class="btn-main-ex" onclick="openCreateWithType('expense', 'pending')">+ ຂໍເບີກຈ່າຍ</button>
-          <button type="button" class="btn-main-cost" onclick="openCreateWithType('expense', 'approved')">+ ລາຍຈ່າຍ</button>
-          <button type="button" class="btn-main-in" onclick="openCreateWithType('income', 'recorded')">+ ລາຍຮັບ</button>
+        <div class="action-strip">
+          <button type="button" class="btn-main-ex" onclick="openCreateWithType('request', 'pending')">+ ຂໍເບີກຈ່າຍ</button>
+          <button type="button" class="btn-main-cost" onclick="openCreateWithType('expense', 'paid')">+ ລາຍຈ່າຍ</button>
+          <button type="button" class="btn-main-in" onclick="openCreateWithType('income', 'cash')">+ ລາຍຮັບ</button>
         </div>
 
         <div class="report-bar">
@@ -1043,11 +1037,17 @@
 
         <div class="filter-tabs" id="homeChips">
           <button type="button" class="ftab active" data-chip="all" onclick="setHomeChip('all')">ທັງໝົດ</button>
-          <button type="button" class="ftab" data-chip="pending" onclick="setHomeChip('pending')">ລໍຖ້າອະນຸມັດ</button>
-          <button type="button" class="ftab" data-chip="reviewing" onclick="setHomeChip('reviewing')">ພິຈາລະນາ</button>
+          <button type="button" class="ftab" data-chip="pending" onclick="setHomeChip('pending')">ລໍຖ້າເບີກຈ່າຍ</button>
           <button type="button" class="ftab" data-chip="approved" onclick="setHomeChip('approved')">ອະນຸມັດແລ້ວ</button>
-          <button type="button" class="ftab" data-chip="recorded" onclick="setHomeChip('recorded')">ຮັບເງິນແລ້ວ</button>
-          <button type="button" class="ftab" data-chip="rejected" onclick="setHomeChip('rejected')">ປະຕິເສດ</button>
+          <button type="button" class="ftab" data-chip="paid" onclick="setHomeChip('paid')">ຈ່າຍແລ້ວ</button>
+          <button type="button" class="ftab" data-chip="unpaid" onclick="setHomeChip('unpaid')">ຄ້າງຈ່າຍ</button>
+          <button type="button" class="ftab" data-chip="urgent" onclick="setHomeChip('urgent')">ສຸກເສີນ</button>
+          <button type="button" class="ftab" data-chip="essential" onclick="setHomeChip('essential')">ຈຳເປັນ</button>
+          <button type="button" class="ftab" data-chip="cash" onclick="setHomeChip('cash')">ເງິນສົດ</button>
+          <button type="button" class="ftab" data-chip="transfer" onclick="setHomeChip('transfer')">ເງິນໂອນ</button>
+          <button type="button" class="ftab" data-chip="salary" onclick="setHomeChip('salary')">ເງິນເດືອນ</button>
+          <button type="button" class="ftab" data-chip="general" onclick="setHomeChip('general')">ເງິນທົ່ວໄປ</button>
+          <button type="button" class="ftab" data-chip="rejected" onclick="setHomeChip('rejected')">ບໍ່ອະນຸມັດ</button>
           <button type="button" class="ftab" data-chip="cancelled" onclick="setHomeChip('cancelled')">ຍົກເລີກ</button>
         </div>
 
@@ -1083,17 +1083,24 @@
             <input type="text" id="docSearch" placeholder="ຄົ້ນຫາຊື່ລາຍການ, ຜູ້ຂໍເບີກ..." oninput="renderDocs()" style="padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px;" />
             <select id="docTypeFilter" aria-label="ກັ່ນຕອງປະເພດ" onchange="renderDocs()" style="padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:#fff;">
               <option value="all">ທຸກປະເພດ</option>
-              <option value="expense">ລາຍຈ່າຍ / ຂໍເບີກ</option>
+              <option value="request">ຂໍເບີກຈ່າຍ</option>
+              <option value="expense">ລາຍຈ່າຍ</option>
               <option value="income">ລາຍຮັບ</option>
             </select>
           </div>
           <div class="filter-tabs" id="docChips" style="margin-bottom:0;">
             <button type="button" class="ftab active" data-dchip="all" onclick="setDocChip('all')">ທັງໝົດ</button>
-            <button type="button" class="ftab" data-dchip="pending" onclick="setDocChip('pending')">ລໍຖ້າອະນຸມັດ</button>
-            <button type="button" class="ftab" data-dchip="reviewing" onclick="setDocChip('reviewing')">ພິຈາລະນາ</button>
+            <button type="button" class="ftab" data-dchip="pending" onclick="setDocChip('pending')">ລໍຖ້າເບີກຈ່າຍ</button>
             <button type="button" class="ftab" data-dchip="approved" onclick="setDocChip('approved')">ອະນຸມັດແລ້ວ</button>
-            <button type="button" class="ftab" data-dchip="recorded" onclick="setDocChip('recorded')">ຮັບເງິນແລ້ວ</button>
-            <button type="button" class="ftab" data-dchip="rejected" onclick="setDocChip('rejected')">ປະຕິເສດ</button>
+            <button type="button" class="ftab" data-dchip="paid" onclick="setDocChip('paid')">ຈ່າຍແລ້ວ</button>
+            <button type="button" class="ftab" data-dchip="unpaid" onclick="setDocChip('unpaid')">ຄ້າງຈ່າຍ</button>
+            <button type="button" class="ftab" data-dchip="urgent" onclick="setDocChip('urgent')">ສຸກເສີນ</button>
+            <button type="button" class="ftab" data-dchip="essential" onclick="setDocChip('essential')">ຈຳເປັນ</button>
+            <button type="button" class="ftab" data-dchip="cash" onclick="setDocChip('cash')">ເງິນສົດ</button>
+            <button type="button" class="ftab" data-dchip="transfer" onclick="setDocChip('transfer')">ເງິນໂອນ</button>
+            <button type="button" class="ftab" data-dchip="salary" onclick="setDocChip('salary')">ເງິນເດືອນ</button>
+            <button type="button" class="ftab" data-dchip="general" onclick="setDocChip('general')">ເງິນທົ່ວໄປ</button>
+            <button type="button" class="ftab" data-dchip="rejected" onclick="setDocChip('rejected')">ບໍ່ອະນຸມັດ</button>
             <button type="button" class="ftab" data-dchip="cancelled" onclick="setDocChip('cancelled')">ຍົກເລີກ</button>
           </div>
         </div>
@@ -1137,7 +1144,7 @@
             </div>
 
             <div class="field">
-              <label for="txTitle">ລາຍການ / ສິ່ງທີ່ຊື້ຫຼືຈ່າຍ</label>
+              <label id="txTitleLabel" for="txTitle">ລາຍການ / ສິ່ງທີ່ຊື້ຫຼືຈ່າຍ</label>
               <input type="text" id="txTitle" placeholder="ເຊັ່ນ: ຄ່າໄຟຟ້າ, ຊື້ເຂົ້າສານ, ເງິນເດືອນ..." required />
             </div>
 
@@ -1160,6 +1167,11 @@
                 <label id="txRequesterLabel" for="txRequester">ຜູ້ຂໍເບີກຈ່າຍ</label>
                 <select id="txRequester"></select>
               </div>
+            </div>
+
+            <div id="txUrgencyField" class="field hidden">
+              <label for="txUrgency">ຄວາມຈຳເປັນ</label>
+              <input type="text" id="txUrgency" placeholder="ເຊັ່ນ: ຈຳເປັນດ່ວນ, ຈຳເປັນທົ່ວໄປ, ສຸກເສີນ..." />
             </div>
 
             <div class="field">
@@ -1340,7 +1352,7 @@ function doPost(e) {
           id: 't1',
           code: 'INC-2026-001',
           type: 'income',
-          status: 'recorded',
+          status: 'salary',
           title: 'ເງິນເດືອນປະຈຳເດືອນ',
           amount: 12000000,
           date: '2026-11-01',
@@ -1354,7 +1366,7 @@ function doPost(e) {
           id: 't2',
           code: 'EXP-2026-001',
           type: 'expense',
-          status: 'approved',
+          status: 'paid',
           title: 'ຄ່າໄຟຟ້າ ແລະ ນ້ຳປະປາ',
           amount: 650000,
           date: '2026-11-05',
@@ -1366,8 +1378,8 @@ function doPost(e) {
         },
         {
           id: 't3',
-          code: 'EXP-2026-002',
-          type: 'expense',
+          code: 'REQ-2026-001',
+          type: 'request',
           status: 'pending',
           title: 'ຊື້ອາຫານສົດ ແລະ ເຄື່ອງໃຊ້ໃນເຮືອນ',
           amount: 850000,
@@ -1376,6 +1388,7 @@ function doPost(e) {
           requester: 'ສະມາຊິກ 1',
           approver: '',
           receiptNo: 'MKT-209',
+          urgency: 'ຈຳເປັນ',
           note: 'ເຂົ້າສານ, ຊີ້ນ, ຜັກ'
         }
       ],
@@ -1429,7 +1442,7 @@ function doPost(e) {
         id: String(s.id || 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         code: String(s.code || 'EXP-2026-000'),
         type: inferredType,
-        status: String(s.status || (inferredType === 'income' ? 'recorded' : (inferredType === 'request' ? 'pending' : 'approved'))),
+        status: String(s.status || (inferredType === 'income' ? 'cash' : (inferredType === 'request' ? 'pending' : 'paid'))),
         title: String(s.title || 'ລາຍການບໍ່ມີຊື່'),
         amount: Number.isFinite(Number(s.amount)) ? Number(s.amount) : 0,
         date: formatDisplayDate(s.date),
@@ -1437,20 +1450,21 @@ function doPost(e) {
         requester: String(s.requester || 'ສະມາຊິກ 1'),
         approver: String(s.approver || ''),
         receiptNo: String(s.receiptNo || ''),
+        urgency: String(s.urgency || ''),
         note: String(s.note || '')
       };
       if (copy.type === 'income') {
-        if (['approved', 'pending', 'reviewing'].includes(copy.status)) copy.status = 'recorded';
+        if (['recorded', 'approved', 'pending', 'reviewing'].includes(copy.status)) copy.status = 'cash';
         else if (copy.status === 'rejected') copy.status = 'cancelled';
       } else if (copy.type === 'expense') {
-        if (copy.status === 'pending' || copy.status === 'reviewing') copy.status = 'approved';
+        if (['approved', 'pending', 'reviewing'].includes(copy.status)) copy.status = 'paid';
       }
       return copy;
     }
 
-    const isPendingExpense = (tx) => tx && (tx.type === 'request' || tx.type === 'expense') && (tx.status === 'pending' || tx.status === 'reviewing');
-    const isExpenseInScope = (tx) => tx && (tx.type === 'expense' || tx.type === 'request') && tx.status === 'approved';
-    const isIncomeInScope = (tx) => tx && tx.type === 'income' && (tx.status === 'recorded' || tx.status === 'approved');
+    const isPendingExpense = (tx) => tx && (tx.type === 'request' || tx.type === 'expense') && (tx.status === 'pending' || tx.status === 'unpaid');
+    const isExpenseInScope = (tx) => tx && (tx.type === 'expense' || tx.type === 'request') && ['approved', 'paid', 'urgent', 'essential'].includes(tx.status);
+    const isIncomeInScope = (tx) => tx && tx.type === 'income' && ['recorded', 'approved', 'cash', 'transfer', 'salary', 'general'].includes(tx.status);
 
     function buildSignatureBlockHtml(leftTitle, leftName, rightTitle, rightName) {
       return `
@@ -1467,7 +1481,6 @@ function doPost(e) {
     }
 
     function paginateReportSpec(spec) {
-      /* ຄຳນວນຈຳນວນແຖວໃຫ້ເຕັມພື້ນທີ່ A4 (1123px) ໂດຍເຫຼືອຂອບລຸ່ມພໍດີ */
       const PAGE_UNITS_FIRST = 39.5;
       const PAGE_UNITS_NEXT = 41.0;
       const SIG_UNITS = 5.2;
@@ -1648,7 +1661,7 @@ function doPost(e) {
           await Notification.requestPermission();
         }
         if (Notification.permission === 'granted') {
-          new Notification('ປຶ້ມບັນຊີຄົວເຮືອນ', { body: String(message || '') });
+          new Notification('ບັນຊີຄົວເຮືອນ', { body: String(message || '') });
         }
       } catch (e) {}
     }
@@ -1775,7 +1788,7 @@ function doPost(e) {
       if (getEl('monthReportSelect')) getEl('monthReportSelect').value = selectedExpenseMonth;
       if (getEl('docMonthSelect')) getEl('docMonthSelect').value = selectedExpenseMonth;
       updateHeader();
-      resetForm('expense');
+      resetForm('request');
       renderAll();
       if (state.sheetUrl) pullSheet(false);
     }
@@ -1815,31 +1828,47 @@ function doPost(e) {
     function filterFromHome(mode) {
       const tf = getEl('docTypeFilter');
       if (mode === 'pending') { docChip = 'pending'; if (tf) tf.value = 'request'; }
-      else if (mode === 'income') { docChip = 'recorded'; if (tf) tf.value = 'income'; }
-      else if (mode === 'expense') { docChip = 'approved'; if (tf) tf.value = 'expense'; }
+      else if (mode === 'income') { docChip = 'all'; if (tf) tf.value = 'income'; }
+      else if (mode === 'expense') { docChip = 'all'; if (tf) tf.value = 'expense'; }
       else { docChip = 'all'; if (tf) tf.value = 'all'; }
       openTab('docs');
     }
 
     function statusLabel(st) {
       return {
-        pending: 'ລໍຖ້າອະນຸມັດ',
-        reviewing: 'ກຳລັງພິຈາລະນາ',
+        paid: 'ຈ່າຍແລ້ວ',
+        unpaid: 'ຄ້າງຈ່າຍ',
+        urgent: 'ສຸກເສີນ',
+        essential: 'ຈຳເປັນ',
+        cash: 'ເງິນສົດ',
+        transfer: 'ເງິນໂອນ',
+        salary: 'ເງິນເດືອນ',
+        general: 'ເງິນທົ່ວໄປ',
+        pending: 'ລໍຖ້າເບີກຈ່າຍ',
         approved: 'ອະນຸມັດແລ້ວ',
-        rejected: 'ປະຕິເສດ',
-        recorded: 'ຮັບເງິນແລ້ວ',
-        cancelled: 'ຍົກເລີກ'
+        rejected: 'ບໍ່ອະນຸມັດ',
+        cancelled: 'ຍົກເລີກ',
+        reviewing: 'ກຳລັງພິຈາລະນາ',
+        recorded: 'ເງິນສົດ'
       }[st] || st;
     }
 
     function statusTag(st) {
       const cls = {
+        paid: 't-approved',
+        unpaid: 't-pending',
+        urgent: 't-rejected',
+        essential: 't-reviewing',
+        cash: 't-recorded',
+        transfer: 't-reviewing',
+        salary: 't-approved',
+        general: 't-recorded',
         pending: 't-pending',
-        reviewing: 't-reviewing',
         approved: 't-approved',
         rejected: 't-rejected',
-        recorded: 't-recorded',
-        cancelled: 't-cancelled'
+        cancelled: 't-cancelled',
+        reviewing: 't-reviewing',
+        recorded: 't-recorded'
       }[st] || '';
       return `<span class="tag ${cls}">${statusLabel(st)}</span>`;
     }
@@ -1847,34 +1876,45 @@ function doPost(e) {
     function txRowHTML(tx) {
       const isIncome = tx.type === 'income';
       const isRequest = tx.type === 'request';
-      const typeBadgeLabel = isIncome ? 'ລາຍຮັບ' : (isRequest ? 'ຂໍເບີກຈ່າຍ' : 'ລາຍຈ່າຍ');
       const personText = isIncome
         ? `ຜູ້ບັນທຶກ: ${tx.requester}`
-        : `ຜູ້ຂໍເບີກ/ຈ່າຍ: ${tx.requester}${tx.approver ? ' • ອະນຸມັດ: ' + tx.approver : ''}`;
+        : (isRequest
+          ? `ຜູ້ເບີກຈ່າຍ: ${tx.requester}${tx.urgency ? ' • ຄວາມຈຳເປັນ: ' + tx.urgency : ''}${tx.approver ? ' • ອະນຸມັດ: ' + tx.approver : ''}`
+          : `ຜູ້ບັນທຶກ: ${tx.requester}${tx.approver ? ' • ອະນຸມັດ: ' + tx.approver : ''}`);
 
       const btns = isIncome
         ? `
           ${tx.status === 'cancelled'
-            ? `<button type="button" class="mbtn mbtn-ok" onclick="setStatus('${tx.id}','recorded')">ກູ້ຄືນ</button>`
+            ? `<button type="button" class="mbtn mbtn-ok" onclick="setStatus('${tx.id}','cash')">ກູ້ຄືນ</button>`
             : `<button type="button" class="mbtn" onclick="setStatus('${tx.id}','cancelled')">ຍົກເລີກ</button>`}
           <button type="button" class="mbtn" onclick="openVoucher('${tx.id}')">ໃບບິນ</button>
           <button type="button" class="mbtn" onclick="editTx('${tx.id}')">ແກ້</button>
           <button type="button" class="mbtn" onclick="delTx('${tx.id}')">ລົບ</button>
         `
-        : `
-          ${tx.status !== 'approved' ? `<button type="button" class="mbtn mbtn-ok" onclick="setStatus('${tx.id}','approved')">ອະນຸມັດ</button>` : ''}
-          ${tx.status !== 'rejected' ? `<button type="button" class="mbtn mbtn-no" onclick="setStatus('${tx.id}','rejected')">ປະຕິເສດ</button>` : ''}
-          <button type="button" class="mbtn" onclick="openVoucher('${tx.id}')">ໃບບິນ</button>
-          <button type="button" class="mbtn" onclick="editTx('${tx.id}')">ແກ້</button>
-          <button type="button" class="mbtn" onclick="delTx('${tx.id}')">ລົບ</button>
-        `;
+        : (isRequest
+          ? `
+            ${tx.status !== 'approved' ? `<button type="button" class="mbtn mbtn-ok" onclick="setStatus('${tx.id}','approved')">ອະນຸມັດແລ້ວ</button>` : ''}
+            ${tx.status !== 'paid' ? `<button type="button" class="mbtn mbtn-ok" onclick="setStatus('${tx.id}','paid')">ຈ່າຍແລ້ວ</button>` : ''}
+            ${tx.status !== 'rejected' ? `<button type="button" class="mbtn mbtn-no" onclick="setStatus('${tx.id}','rejected')">ບໍ່ອະນຸມັດ</button>` : ''}
+            ${tx.status !== 'cancelled' ? `<button type="button" class="mbtn" onclick="setStatus('${tx.id}','cancelled')">ຍົກເລີກ</button>` : ''}
+            <button type="button" class="mbtn" onclick="openVoucher('${tx.id}')">ໃບບິນ</button>
+            <button type="button" class="mbtn" onclick="editTx('${tx.id}')">ແກ້</button>
+            <button type="button" class="mbtn" onclick="delTx('${tx.id}')">ລົບ</button>
+          `
+          : `
+            ${tx.status !== 'paid' ? `<button type="button" class="mbtn mbtn-ok" onclick="setStatus('${tx.id}','paid')">ຈ່າຍແລ້ວ</button>` : ''}
+            ${tx.status !== 'unpaid' ? `<button type="button" class="mbtn mbtn-no" onclick="setStatus('${tx.id}','unpaid')">ຄ້າງຈ່າຍ</button>` : ''}
+            <button type="button" class="mbtn" onclick="openVoucher('${tx.id}')">ໃບບິນ</button>
+            <button type="button" class="mbtn" onclick="editTx('${tx.id}')">ແກ້</button>
+            <button type="button" class="mbtn" onclick="delTx('${tx.id}')">ລົບ</button>
+          `);
 
       return `
         <div class="tx-row">
           <div class="tx-row-top">
             <div>
               <div class="tx-name">${tx.title}</div>
-              <div class="tx-sub">${tx.date} • <strong>${typeBadgeLabel}</strong> • ${tx.category} • ${personText}</div>
+              <div class="tx-sub">${tx.date} • ${tx.category} • ${personText}</div>
             </div>
             <div class="${isIncome ? 'amt-in' : 'amt-ex'}" style="${tx.status === 'cancelled' || tx.status === 'rejected' ? 'opacity:0.5; text-decoration:line-through;' : ''}">
               ${isIncome ? '+' : '-'}${kip(tx.amount)}
@@ -1979,39 +2019,55 @@ function doPost(e) {
       const type = getEl('txType')?.value || 'request';
       const statusSel = getEl('txStatus');
       const reqLabel = getEl('txRequesterLabel');
+      const titleLabel = getEl('txTitleLabel');
+      const urgencyField = getEl('txUrgencyField');
       const catSel = getEl('txCategory');
       const idInput = getEl('txId');
       if (!statusSel) return;
 
       if (type === 'income') {
         if (reqLabel) reqLabel.textContent = 'ຜູ້ບັນທຶກລາຍຮັບ';
+        if (titleLabel) titleLabel.textContent = 'ລາຍການ / ສິ່ງທີ່ຊື້ຫຼືຈ່າຍ';
+        urgencyField?.classList.add('hidden');
         statusSel.innerHTML = `
-          <option value="recorded">ຮັບເງິນແລ້ວ (ບັນທຶກແລ້ວ)</option>
-          <option value="cancelled">ຍົກເລີກລາຍການ</option>
+          <option value="cash">ເງິນສົດ</option>
+          <option value="transfer">ເງິນໂອນ</option>
+          <option value="salary">ເງິນເດືອນ</option>
+          <option value="general">ເງິນທົ່ວໄປ</option>
         `;
-        statusSel.value = preferredStatus === 'cancelled' ? 'cancelled' : 'recorded';
+        const validIncomeStatuses = ['cash', 'transfer', 'salary', 'general'];
+        statusSel.value = validIncomeStatuses.includes(preferredStatus) ? preferredStatus : 'cash';
         if (catSel && (!idInput || !idInput.value)) catSel.value = 'ເງິນເດືອນ / ລາຍໄດ້ປະຈຳ';
       } else if (type === 'expense') {
         if (reqLabel) reqLabel.textContent = 'ຜູ້ບັນທຶກລາຍຈ່າຍ';
+        if (titleLabel) titleLabel.textContent = 'ລາຍການ / ສິ່ງທີ່ຊື້ຫຼືຈ່າຍ';
+        urgencyField?.classList.add('hidden');
         statusSel.innerHTML = `
-          <option value="approved">ອະນຸມັດແລ້ວ / ຈ່າຍແລ້ວ</option>
-          <option value="rejected">ປະຕິເສດ</option>
+          <option value="paid">ຈ່າຍແລ້ວ</option>
+          <option value="unpaid">ຄ້າງຈ່າຍ</option>
+          <option value="urgent">ສຸກເສີນ</option>
+          <option value="essential">ຈຳເປັນ</option>
         `;
-        statusSel.value = preferredStatus === 'rejected' ? 'rejected' : 'approved';
+        const validExpenseStatuses = ['paid', 'unpaid', 'urgent', 'essential'];
+        statusSel.value = validExpenseStatuses.includes(preferredStatus) ? preferredStatus : 'paid';
         if (catSel && (!idInput || !idInput.value)) catSel.value = 'ອາຫານ ແລະ ຂອງກິນ';
       } else {
-        if (reqLabel) reqLabel.textContent = 'ຜູ້ຂໍເບີກຈ່າຍ';
+        if (reqLabel) reqLabel.textContent = 'ຊື່ຜູ້ເບີກຈ່າຍ';
+        if (titleLabel) titleLabel.textContent = 'ຈຸດປະສົງ ຫຼື ລາຍການ';
+        urgencyField?.classList.remove('hidden');
         statusSel.innerHTML = `
-          <option value="pending">ລໍຖ້າອະນຸມັດ</option>
-          <option value="reviewing">ກຳລັງພິຈາລະນາ</option>
+          <option value="pending">ລໍຖ້າເບີກຈ່າຍ</option>
           <option value="approved">ອະນຸມັດແລ້ວ</option>
-          <option value="rejected">ປະຕິເສດ</option>
+          <option value="paid">ຈ່າຍແລ້ວ</option>
+          <option value="rejected">ບໍ່ອະນຸມັດ</option>
+          <option value="cancelled">ຍົກເລີກ</option>
         `;
-        const validRequestStatuses = ['pending', 'reviewing', 'approved', 'rejected'];
+        const validRequestStatuses = ['pending', 'approved', 'paid', 'rejected', 'cancelled'];
         statusSel.value = validRequestStatuses.includes(preferredStatus) ? preferredStatus : 'pending';
         if (catSel && (!idInput || !idInput.value)) catSel.value = 'ອາຫານ ແລະ ຂອງກິນ';
       }
     }
+
     function resetForm(defaultType = 'request', statusPreset = '', lockTypeField = false) {
       const cleanType = ['request', 'expense', 'income'].includes(defaultType) ? defaultType : 'request';
       if (getEl('txId')) getEl('txId').value = '';
@@ -2021,6 +2077,7 @@ function doPost(e) {
       if (getEl('txDate')) getEl('txDate').value = new Date().toISOString().slice(0, 10);
       if (getEl('txAmount')) getEl('txAmount').value = '';
       if (getEl('txTitle')) getEl('txTitle').value = '';
+      if (getEl('txUrgency')) getEl('txUrgency').value = '';
       if (getEl('txReceipt')) getEl('txReceipt').value = '';
       if (getEl('txNote')) getEl('txNote').value = '';
       if (cleanType === 'income') {
@@ -2028,7 +2085,7 @@ function doPost(e) {
       } else if (cleanType === 'expense') {
         setText('formHeading', 'ບັນທຶກລາຍຈ່າຍໃໝ່');
       } else {
-        setText('formHeading', 'ສ້າງໃບຂໍເບີກຈ່າຍໃໝ່');
+        setText('formHeading', 'ບັນທຶກຂໍເບີກຈ່າຍໃໝ່');
       }
       getEl('cancelEditBtn')?.classList.add('hidden');
       populateReq();
@@ -2045,12 +2102,13 @@ function doPost(e) {
       e.preventDefault();
       const id = getEl('txId')?.value || '';
       const type = getEl('txType')?.value || 'request';
-      const status = getEl('txStatus')?.value || (type === 'income' ? 'recorded' : (type === 'expense' ? 'approved' : 'pending'));
+      const status = getEl('txStatus')?.value || (type === 'income' ? 'cash' : (type === 'expense' ? 'paid' : 'pending'));
       const date = getEl('txDate')?.value || new Date().toISOString().slice(0, 10);
       const amount = Number(getEl('txAmount')?.value || 0);
       const title = (getEl('txTitle')?.value || '').trim();
       const category = getEl('txCategory')?.value || 'ອື່ນໆ';
       const requester = getEl('txRequester')?.value || 'ສະມາຊິກ 1';
+      const urgency = type === 'request' ? (getEl('txUrgency')?.value || '').trim() : '';
       const receiptNo = (getEl('txReceipt')?.value || '').trim();
       const note = (getEl('txNote')?.value || '').trim();
       const u = me();
@@ -2063,19 +2121,19 @@ function doPost(e) {
         const idx = state.transactions.findIndex((t) => t.id === id);
         if (idx !== -1) {
           const old = state.transactions[idx];
-          const approver = type !== 'income' && (status === 'approved' || status === 'rejected') ? old.approver || actorName : '';
-          state.transactions[idx] = normalizeTransaction({ ...old, type, status, date, amount, title, category, requester, approver, receiptNo, note });
+          const approver = type !== 'income' && ['approved', 'paid', 'rejected'].includes(status) ? old.approver || actorName : '';
+          state.transactions[idx] = normalizeTransaction({ ...old, type, status, date, amount, title, category, requester, approver, urgency, receiptNo, note });
           logAction('ແກ້ໄຂລາຍການ', `${old.code} - ${title}`);
         }
       } else {
         const code = nextCode(type, date);
-        const approver = type !== 'income' && (status === 'approved' || status === 'rejected') ? actorName : '';
-        state.transactions.unshift(normalizeTransaction({ id: 't_' + Date.now(), code, type, status, title, amount, date, category, requester, approver, receiptNo, note }));
+        const approver = type !== 'income' && ['approved', 'paid', 'rejected'].includes(status) ? actorName : '';
+        state.transactions.unshift(normalizeTransaction({ id: 't_' + Date.now(), code, type, status, title, amount, date, category, requester, approver, urgency, receiptNo, note }));
         logAction('ສ້າງລາຍການ', `${code} - ${title} (${kip(amount)})`);
       }
 
       saveState();
-      toast(`ບັນທຶກ${type === 'income' ? 'ລາຍຮັບ' : (type === 'request' ? 'ໃບຂໍເບີກຈ່າຍ' : 'ລາຍຈ່າຍ')} "${title}" (${kip(amount)}) ແລ້ວ`);
+      toast('ບັນທຶກລົງບັນຊີແລ້ວ');
       resetForm('request');
       openTab('home');
       if (state.sheetUrl) await pushSheet(false);
@@ -2094,6 +2152,7 @@ function doPost(e) {
       if (getEl('txTitle')) getEl('txTitle').value = t.title;
       if (getEl('txCategory')) getEl('txCategory').value = t.category;
       if (getEl('txRequester')) getEl('txRequester').value = t.requester;
+      if (getEl('txUrgency')) getEl('txUrgency').value = t.urgency || '';
       if (getEl('txReceipt')) getEl('txReceipt').value = t.receiptNo || '';
       if (getEl('txNote')) getEl('txNote').value = t.note || '';
       setText('formHeading', `ແກ້ໄຂ ${t.code}`);
@@ -2118,7 +2177,7 @@ function doPost(e) {
       const u = me();
       if (!t || !u) return;
       t.status = st;
-      t.approver = t.type === 'expense' && (st === 'approved' || st === 'rejected') ? u.displayName : '';
+      t.approver = t.type !== 'income' && ['approved', 'paid', 'rejected'].includes(st) ? u.displayName : '';
       logAction('ອັບເດດສະຖານະ', `${t.code} -> ${statusLabel(st)}`);
       saveState();
       renderAll();
@@ -2132,7 +2191,8 @@ function doPost(e) {
       getEl('modalCsvBtn')?.classList.add('hidden');
       getEl('voucherPngPreviewBox')?.classList.add('hidden');
       const isIncome = t.type === 'income';
-      const titleDoc = isIncome ? 'ໃບສຳຄັນຮັບເງິນ' : 'ໃບຂໍເບີກຈ່າຍ / ໃບສຳຄັນຈ່າຍ';
+      const isRequest = t.type === 'request';
+      const titleDoc = isIncome ? 'ໃບສຳຄັນຮັບເງິນ' : (isRequest ? 'ໃບຂໍເບີກຈ່າຍ' : 'ໃບສຳຄັນຈ່າຍ');
       const leftSigner = isIncome ? t.requester : (t.approver || '................');
       const rightSigner = t.requester;
 
@@ -2148,16 +2208,17 @@ function doPost(e) {
         sections: [{
           heading: 'ລາຍລະອຽດ',
           rows: [
-            ['ລາຍການ', t.title],
+            [isRequest ? 'ຈຸດປະສົງ ຫຼື ລາຍການ' : 'ລາຍການ', t.title],
             ['ໝວດໝູ່', t.category],
-            ['ຜູ້ບັນທຶກ/ຂໍເບີກ', t.requester],
+            [isRequest ? 'ຊື່ຜູ້ເບີກຈ່າຍ' : 'ຜູ້ບັນທຶກ', t.requester],
+            ...(isRequest && t.urgency ? [['ຄວາມຈຳເປັນ', t.urgency]] : []),
             ...(t.note ? [['ໝາຍເຫດ', t.note]] : [])
           ]
         }],
         leftSignerTitle: 'ຜູ້ອະນຸມັດ/ຮັບຮອງ',
         leftSignerName: leftSigner,
         rightSignerTitle: 'ຜູ້ສະຫຼຸບ',
-        rightSignerName
+        rightSignerName: rightSigner
       };
 
       setHtml('voucherPrintBody', `
@@ -2166,11 +2227,12 @@ function doPost(e) {
           <div style="text-align:center; border-bottom:1.5px solid #1f2937; padding-bottom:8px; margin-bottom:10px;">
             <div style="font-size:15px; font-weight:700;">${titleDoc}</div>
           </div>
-          <p style="margin-bottom:4px;"><strong>ລາຍການ:</strong> ${t.title}</p>
+          <p style="margin-bottom:4px;"><strong>${isRequest ? 'ຈຸດປະສົງ ຫຼື ລາຍການ' : 'ລາຍການ'}:</strong> ${t.title}</p>
           <p style="margin-bottom:4px;"><strong>ໝວດໝູ່:</strong> ${t.category}</p>
           <p style="margin-bottom:4px;"><strong>ຈຳນວນເງິນ:</strong> ${kip(t.amount)}</p>
           <p style="margin-bottom:4px;"><strong>ສະຖານະ:</strong> ${statusLabel(t.status)}</p>
-          <p style="margin-bottom:4px;"><strong>ຜູ້ບັນທຶກ/ຂໍເບີກ:</strong> ${t.requester}</p>
+          <p style="margin-bottom:4px;"><strong>${isRequest ? 'ຊື່ຜູ້ເບີກຈ່າຍ' : 'ຜູ້ບັນທຶກ'}:</strong> ${t.requester}</p>
+          ${isRequest && t.urgency ? `<p style="margin-bottom:4px;"><strong>ຄວາມຈຳເປັນ:</strong> ${t.urgency}</p>` : ''}
           ${t.note ? `<p style="margin-bottom:4px;"><strong>ໝາຍເຫດ:</strong> ${t.note}</p>` : ''}
           ${buildSignatureBlockHtml('ຜູ້ອະນຸມັດ/ຮັບຮອງ', leftSigner, 'ຜູ້ສະຫຼຸບ', rightSigner)}
         </div>
@@ -2372,7 +2434,6 @@ function doPost(e) {
       const spec = currentDocExportSpec;
       if (!spec) return;
       try {
-        /* ແບ່ງໜ້າ A4 ແນວຕັ້ງ (Portrait 794x1123px) ອັດຕະໂນມັດເມື່ອລາຍການຫຼາຍ */
         const pages = paginateReportSpec(spec);
         const totalPages = pages.length;
         const width = 794, height = 1123, pad = 34, innerW = width - pad * 2, scale = 2;
@@ -2398,7 +2459,6 @@ function doPost(e) {
           ctx.lineWidth = 2;
           ctx.strokeRect(16, 16, width - 32, height - 32);
 
-          /* ເລກໜ້າດ້ານເທິງ A4 */
           ctx.fillStyle = '#4e6357';
           ctx.font = `12px ${fontFamily}`;
           ctx.textAlign = 'left';
@@ -2497,7 +2557,6 @@ function doPost(e) {
           });
 
           if (isLast) {
-            /* ວາງລາຍເຊັນຢູ່ທ້າຍໜ້າສຸດທ້າຍຂອງ A4 */
             let sigY = height - 155;
             const lc = pad + innerW * 0.25, rc = pad + innerW * 0.75;
             ctx.textAlign = 'center';
