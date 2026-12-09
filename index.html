@@ -421,6 +421,21 @@
       border-color: var(--navy);
     }
 
+    .search-box {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -1060,6 +1075,8 @@
           <button type="button" class="link-more" onclick="openTab('docs')">ເບິ່ງທັງໝົດ →</button>
         </div>
 
+        <input type="text" id="homeSearch" class="search-box" placeholder="ຄົ້ນຫາຊື່ລາຍການ, ລະຫັດ, ໝວດໝູ່, ຜູ້ບັນທຶກ..." oninput="renderHome()" />
+
         <div class="filter-tabs" id="homeChips">
           <button type="button" class="ftab active" data-chip="all" onclick="setHomeChip('all')">ທັງໝົດ</button>
           <button type="button" class="ftab" data-chip="pending" onclick="setHomeChip('pending')">ລໍຖ້າເບີກຈ່າຍ</button>
@@ -1540,12 +1557,18 @@ function doPost(e) {
         return `${y}-${m}-${d}`;
       }
 
-      const dmyMatch = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
-      if (dmyMatch) {
-        const y = dmyMatch[3];
-        const m = String(Number(dmyMatch[2])).padStart(2, '0');
-        const d = String(Number(dmyMatch[1])).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+      const slashMatch = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:$|T|\s)/);
+      if (slashMatch) {
+        const first = Number(slashMatch[1]);
+        const second = Number(slashMatch[2]);
+        const y = slashMatch[3];
+        if (first > 12 && second >= 1 && second <= 12) {
+          return `${y}-${String(second).padStart(2, '0')}-${String(first).padStart(2, '0')}`;
+        }
+        if (second > 12 && first >= 1 && first <= 12) {
+          return `${y}-${String(first).padStart(2, '0')}-${String(second).padStart(2, '0')}`;
+        }
+        return `${y}-${String(second).padStart(2, '0')}-${String(first).padStart(2, '0')}`;
       }
 
       if (/^\d{5}$/.test(s)) {
@@ -1580,7 +1603,6 @@ function doPost(e) {
       return m ? Number(m[1]) : 0;
     }
 
-    // Orders transactions chronologically by date (newest first), then by latest recorded timestamp/code
     function compareByRecordOrder(a, b) {
       const dateA = normalizeYmdDate(a?.date, '0000-00-00');
       const dateB = normalizeYmdDate(b?.date, '0000-00-00');
@@ -2179,15 +2201,21 @@ function doPost(e) {
 
       setText('homeRecentTitle', `ລາຍການຫຼ້າສຸດ (ເດືອນ ${monthLabel} ${yr})`);
 
+      const q = (getEl('homeSearch')?.value || '').trim().toLowerCase();
       let list = monthTx.slice().sort(compareByRecordOrder);
       if (homeChip !== 'all') list = list.filter((t) => t.status === homeChip);
-      list = list.slice(0, 8);
+      if (q) {
+        list = list.filter((t) =>
+          `${t.code} ${t.title} ${t.requester} ${t.category} ${t.note || ''}`.toLowerCase().includes(q)
+        );
+      }
+      if (!q) list = list.slice(0, 8);
 
       setHtml(
         'homeTxList',
         list.length
           ? `<div class="tx-journal">${list.map(txRowHTML).join('')}</div>`
-          : `<div class="panel empty-box">ບໍ່ມີລາຍການໃນເດືອນ ${monthLabel} ${yr}</div>`
+          : `<div class="panel empty-box">${q ? 'ບໍ່ພົບລາຍການທີ່ຄົ້ນຫາ' : `ບໍ່ມີລາຍການໃນເດືອນ ${monthLabel} ${yr}`}</div>`
       );
     }
 
