@@ -1066,6 +1066,7 @@
           <button type="button" class="ftab" data-chip="approved" onclick="setHomeChip('approved')">ອະນຸມັດແລ້ວ</button>
           <button type="button" class="ftab" data-chip="paid" onclick="setHomeChip('paid')">ຈ່າຍແລ້ວ</button>
           <button type="button" class="ftab" data-chip="unpaid" onclick="setHomeChip('unpaid')">ຄ້າງຈ່າຍ</button>
+          <button type="button" class="ftab" data-chip="reviewing" onclick="setHomeChip('reviewing')">ກຳລັງພິຈາລະນາ</button>
           <button type="button" class="ftab" data-chip="urgent" onclick="setHomeChip('urgent')">ສຸກເສີນ</button>
           <button type="button" class="ftab" data-chip="essential" onclick="setHomeChip('essential')">ຈຳເປັນ</button>
           <button type="button" class="ftab" data-chip="cash" onclick="setHomeChip('cash')">ເງິນສົດ</button>
@@ -1120,6 +1121,7 @@
             <button type="button" class="ftab" data-dchip="approved" onclick="setDocChip('approved')">ອະນຸມັດແລ້ວ</button>
             <button type="button" class="ftab" data-dchip="paid" onclick="setDocChip('paid')">ຈ່າຍແລ້ວ</button>
             <button type="button" class="ftab" data-dchip="unpaid" onclick="setDocChip('unpaid')">ຄ້າງຈ່າຍ</button>
+            <button type="button" class="ftab" data-dchip="reviewing" onclick="setDocChip('reviewing')">ກຳລັງພິຈາລະນາ</button>
             <button type="button" class="ftab" data-dchip="urgent" onclick="setDocChip('urgent')">ສຸກເສີນ</button>
             <button type="button" class="ftab" data-dchip="essential" onclick="setDocChip('essential')">ຈຳເປັນ</button>
             <button type="button" class="ftab" data-dchip="cash" onclick="setDocChip('cash')">ເງິນສົດ</button>
@@ -1164,8 +1166,15 @@
                 <input type="date" id="txDate" required />
               </div>
               <div class="field">
-                <label for="txAmount">ຈຳນວນເງິນ (ກີບ)</label>
-                <input type="number" id="txAmount" min="0" step="100" placeholder="0" required />
+                <label for="txAmount">ຈຳນວນເງິນ</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="number" id="txAmount" min="0" step="any" placeholder="0" required style="flex:1;" />
+                  <select id="txCurrency" aria-label="ສະກຸນເງິນ" style="width:105px; flex-shrink:0;">
+                    <option value="LAK">ກີບ (₭)</option>
+                    <option value="THB">ບາດ (฿)</option>
+                    <option value="USD">ໂດລາ ($)</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -1177,17 +1186,7 @@
             <div class="grid-2">
               <div class="field">
                 <label for="txCategory">ໝວດໝູ່</label>
-                <select id="txCategory">
-                  <option value="ອາຫານ ແລະ ຂອງກິນ">ອາຫານ ແລະ ຂອງກິນ</option>
-                  <option value="ຄ່ານ້ຳ-ຄ່າໄຟ-ອິນເຕີເນັດ">ຄ່ານ້ຳ-ຄ່າໄຟ-ອິນເຕີເນັດ</option>
-                  <option value="ເດີນທາງ ແລະ ນ້ຳມັນລົດ">ເດີນທາງ ແລະ ນ້ຳມັນລົດ</option>
-                  <option value="ສຸຂະພາບ ແລະ ຢາ">ສຸຂະພາບ ແລະ ຢາ</option>
-                  <option value="ການສຶກສາ">ການສຶກສາ</option>
-                  <option value="ສ້ອມແປງ ແລະ ເຄື່ອງໃຊ້ໃນເຮືອນ">ສ້ອມແປງ ແລະ ເຄື່ອງໃຊ້ໃນເຮືອນ</option>
-                  <option value="ເງິນເດືອນ / ລາຍໄດ້ປະຈຳ">ເງິນເດືອນ / ລາຍໄດ້ປະຈຳ</option>
-                  <option value="ລາຍຮັບອື່ນໆ">ລາຍຮັບອື່ນໆ</option>
-                  <option value="ອື່ນໆ">ອື່ນໆ</option>
-                </select>
+                <select id="txCategory"></select>
               </div>
               <div class="field">
                 <label id="txRequesterLabel" for="txRequester">ຜູ້ຂໍເບີກຈ່າຍ</label>
@@ -1198,11 +1197,6 @@
             <div id="txUrgencyField" class="field hidden">
               <label for="txUrgency">ຄວາມຈຳເປັນ</label>
               <input type="text" id="txUrgency" placeholder="ເຊັ່ນ: ຈຳເປັນດ່ວນ, ຈຳເປັນທົ່ວໄປ, ສຸກເສີນ..." />
-            </div>
-
-            <div class="field">
-              <label for="txReceipt">ເລກທີໃບບິນ (ຖ້າມີ)</label>
-              <input type="text" id="txReceipt" placeholder="INV-001" />
             </div>
 
             <div class="field">
@@ -1265,7 +1259,7 @@
         </div>
 
         <div class="panel">
-          <strong style="font-size:14.5px; display:block; margin-bottom:8px;">ປະຫວັດການແກ້ໄຂ</strong>
+          <strong style="font-size:14.5px; display:block; margin-bottom:8px;">ປະຫວັດການແກ້ໄຂ (ຊີດ AuditLogs)</strong>
           <div id="auditList"></div>
         </div>
       </section>
@@ -1320,39 +1314,23 @@
     const STORAGE_KEY = 'household_finance_human_v1';
     const EMBEDDED_SHEET_URL = '';
 
-    // Apps Script helper that preserves YYYY-MM-DD dates as plain text using setNumberFormat('@')
-    // and safely converts Date objects or Google Sheets serial numbers without timezone drift.
+    // Apps Script helper that reads display values for dates so Google Sheet never shifts dates by timezone
     const SCRIPT_TEMPLATE = `const SHEET_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
-const TZ = Session.getScriptTimeZone() || SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Vientiane';
-
-function serialToYmd(serial) {
-  const num = Number(serial);
-  if (!isFinite(num) || num < 20000 || num > 80000) return '';
-  const utcMs = Date.UTC(1899, 11, 30) + Math.round(num) * 86400000;
-  return Utilities.formatDate(new Date(utcMs), 'UTC', 'yyyy-MM-dd');
-}
+const TZ = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Vientiane';
 
 function formatDateLocalYmd(val) {
   if (val === null || val === undefined || val === '') return '';
   if (val instanceof Date && !isNaN(val.getTime())) {
     return Utilities.formatDate(val, TZ, 'yyyy-MM-dd');
   }
-  if (typeof val === 'number') {
-    const fromSerial = serialToYmd(val);
-    if (fromSerial) return fromSerial;
-  }
   const s = String(val).trim();
-  const isoMatch = s.match(/^(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})/);
-  if (isoMatch) {
-    return isoMatch[1] + '-' + String(Number(isoMatch[2])).padStart(2, '0') + '-' + String(Number(isoMatch[3])).padStart(2, '0');
+  const exactYmdMatch = s.match(/^(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})/);
+  if (exactYmdMatch) {
+    return exactYmdMatch[1] + '-' + String(Number(exactYmdMatch[2])).padStart(2, '0') + '-' + String(Number(exactYmdMatch[3])).padStart(2, '0');
   }
   const dmyMatch = s.match(/^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})/);
   if (dmyMatch) {
     return dmyMatch[3] + '-' + String(Number(dmyMatch[2])).padStart(2, '0') + '-' + String(Number(dmyMatch[1])).padStart(2, '0');
-  }
-  if (/^\\d{5}$/.test(s)) {
-    const fromSerialStr = serialToYmd(Number(s));
-    if (fromSerialStr) return fromSerialStr;
   }
   return s;
 }
@@ -1363,21 +1341,26 @@ function getSheet(name) {
 }
 
 function sheetToObjects(sheet) {
-  const values = sheet.getDataRange().getValues();
+  const range = sheet.getDataRange();
+  const values = range.getValues();
+  const displayValues = range.getDisplayValues();
   if (values.length < 2) return [];
   const headers = values[0];
-  return values.slice(1).filter(r => r.some(c => c !== '')).map(r => {
-    const o = {};
-    headers.forEach((h, i) => {
-      const cell = r[i];
-      if (h === 'date' || cell instanceof Date) {
-        o[h] = formatDateLocalYmd(cell);
-      } else {
-        o[h] = cell;
-      }
+  return values.slice(1).map((r, rowIdx) => ({ r, d: displayValues[rowIdx + 1] }))
+    .filter(item => item.r.some(c => c !== ''))
+    .map(({ r, d }) => {
+      const o = {};
+      headers.forEach((h, i) => {
+        if (h === 'date') {
+          o[h] = formatDateLocalYmd(d[i]);
+        } else if (h === 'time') {
+          o[h] = String(d[i] || '');
+        } else {
+          o[h] = r[i];
+        }
+      });
+      return o;
     });
-    return o;
-  });
 }
 
 function replaceRows(sheet, headers, records) {
@@ -1408,7 +1391,7 @@ function doGet() {
 function doPost(e) {
   const data = JSON.parse(e.postData.contents);
   if (Array.isArray(data.transactions)) {
-    replaceRows(getSheet('Transactions'), ['id','code','type','status','title','amount','date','category','requester','approver','receiptNo','note'], data.transactions);
+    replaceRows(getSheet('Transactions'), ['id','code','type','status','title','amount','currency','date','category','requester','approver','receiptNo','note'], data.transactions);
   }
   if (Array.isArray(data.users)) {
     replaceRows(getSheet('Users'), ['id','username','displayName','password','active'], data.users);
@@ -1505,6 +1488,19 @@ function doPost(e) {
       return `${y}-${m}-${d}`;
     }
 
+    function formatAuditTimestamp(rawTime) {
+      if (!rawTime) return '';
+      const s = String(rawTime).trim();
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
+      if (isoMatch) {
+        let yr = Number(isoMatch[1]);
+        if (yr > 2400) yr -= 543;
+        const sec = isoMatch[6] ? `:${isoMatch[6]}` : '';
+        return `${yr}-${isoMatch[2]}-${isoMatch[3]} ${isoMatch[4]}:${isoMatch[5]}${sec}`;
+      }
+      return s;
+    }
+
     function serialDateToYmd(serialVal) {
       const num = Number(serialVal);
       if (!Number.isFinite(num) || num < 20000 || num > 80000) return '';
@@ -1516,7 +1512,6 @@ function doPost(e) {
       return `${y}-${m}-${d}`;
     }
 
-    // Normalizes date inputs (ISO string, DD/MM/YYYY, Date object, or Sheets serial) to strict YYYY-MM-DD
     function normalizeYmdDate(rawDate, fallback = '') {
       if (rawDate === null || rawDate === undefined || rawDate === '') {
         return fallback || getLocalTodayYmd();
@@ -1537,7 +1532,6 @@ function doPost(e) {
       const s = String(rawDate).trim();
       if (!s) return fallback || getLocalTodayYmd();
 
-      // Match YYYY-MM-DD or YYYY/MM/DD first (avoids UTC-to-local day shift on ISO date strings)
       const ymdMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:$|T|\s)/);
       if (ymdMatch) {
         const y = ymdMatch[1];
@@ -1546,7 +1540,6 @@ function doPost(e) {
         return `${y}-${m}-${d}`;
       }
 
-      // Match DD/MM/YYYY or DD-MM-YYYY
       const dmyMatch = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
       if (dmyMatch) {
         const y = dmyMatch[3];
@@ -1555,18 +1548,9 @@ function doPost(e) {
         return `${y}-${m}-${d}`;
       }
 
-      // Match 5-digit Google Sheets serial string
       if (/^\d{5}$/.test(s)) {
         const fromSerialStr = serialDateToYmd(Number(s));
         if (fromSerialStr) return fromSerialStr;
-      }
-
-      const parsed = new Date(s);
-      if (!isNaN(parsed.getTime())) {
-        const y = parsed.getFullYear();
-        const m = String(parsed.getMonth() + 1).padStart(2, '0');
-        const d = String(parsed.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
       }
 
       return fallback || getLocalTodayYmd();
@@ -1582,6 +1566,31 @@ function doPost(e) {
       const norm = normalizeYmdDate(tx?.date, '');
       const m = norm.match(/^\d{4}-(\d{2})-\d{2}$/);
       return m ? m[1] : '';
+    }
+
+    function extractCodeSeq(tx) {
+      const codeStr = String(tx?.code || '').trim();
+      const match = codeStr.match(/-(\d+)$/);
+      return match ? Number(match[1]) : 0;
+    }
+
+    function extractRecordTimestamp(tx) {
+      const idStr = String(tx?.id || '');
+      const m = idStr.match(/(\d{10,13})/);
+      return m ? Number(m[1]) : 0;
+    }
+
+    // Orders transactions chronologically by date (newest first), then by latest recorded timestamp/code
+    function compareByRecordOrder(a, b) {
+      const dateA = normalizeYmdDate(a?.date, '0000-00-00');
+      const dateB = normalizeYmdDate(b?.date, '0000-00-00');
+      const dateDiff = dateB.localeCompare(dateA);
+      if (dateDiff !== 0) return dateDiff;
+      const tsDiff = extractRecordTimestamp(b) - extractRecordTimestamp(a);
+      if (tsDiff !== 0) return tsDiff;
+      const seqDiff = extractCodeSeq(b) - extractCodeSeq(a);
+      if (seqDiff !== 0) return seqDiff;
+      return String(b?.code || '').localeCompare(String(a?.code || ''));
     }
 
     function formatDisplayDate(rawDate) {
@@ -1626,8 +1635,9 @@ function doPost(e) {
         status: String(s.status || (inferredType === 'income' ? 'cash' : (inferredType === 'request' ? 'pending' : 'paid'))),
         title: String(s.title || 'ລາຍການບໍ່ມີຊື່'),
         amount: Number.isFinite(Number(s.amount)) ? Number(s.amount) : 0,
+        currency: ['LAK', 'THB', 'USD'].includes(String(s.currency || '').toUpperCase()) ? String(s.currency).toUpperCase() : 'LAK',
         date: cleanDate,
-        category: String(s.category || 'ອື່ນໆ'),
+        category: String(s.category || 'ສ່ວນຕົວ'),
         requester: String(s.requester || 'ສະມາຊິກ 1'),
         approver: String(s.approver || ''),
         receiptNo: String(s.receiptNo || ''),
@@ -1638,12 +1648,12 @@ function doPost(e) {
         if (['recorded', 'approved', 'pending', 'reviewing'].includes(copy.status)) copy.status = 'cash';
         else if (copy.status === 'rejected') copy.status = 'cancelled';
       } else if (copy.type === 'expense') {
-        if (['approved', 'pending', 'reviewing'].includes(copy.status)) copy.status = 'paid';
+        if (['approved', 'pending'].includes(copy.status)) copy.status = 'paid';
       }
       return copy;
     }
 
-    const isPendingExpense = (tx) => tx && (tx.type === 'request' || tx.type === 'expense') && (tx.status === 'pending' || tx.status === 'unpaid');
+    const isPendingExpense = (tx) => tx && (tx.type === 'request' || tx.type === 'expense') && (tx.status === 'pending' || tx.status === 'unpaid' || tx.status === 'reviewing');
     const isExpenseInScope = (tx) => tx && (tx.type === 'expense' || tx.type === 'request') && ['approved', 'paid', 'urgent', 'essential'].includes(tx.status);
     const isIncomeInScope = (tx) => tx && tx.type === 'income' && ['recorded', 'approved', 'cash', 'transfer', 'salary', 'general'].includes(tx.status);
 
@@ -1656,6 +1666,15 @@ function doPost(e) {
           </div>
         </div>
       `;
+    }
+
+    function kip(amount, currency = 'LAK') {
+      const n = Number(amount);
+      const val = (Number.isFinite(n) ? n : 0).toLocaleString('en-US');
+      const cur = String(currency || 'LAK').toUpperCase();
+      if (cur === 'THB') return '฿ ' + val;
+      if (cur === 'USD') return '$ ' + val;
+      return '₭ ' + val;
     }
 
     function paginateReportSpec(spec) {
@@ -2097,7 +2116,7 @@ function doPost(e) {
               <div class="tx-sub">${cleanDate} • ${tx.category} • ${personText}</div>
             </div>
             <div class="${isIncome ? 'amt-in' : 'amt-ex'}" style="${tx.status === 'cancelled' || tx.status === 'rejected' ? 'opacity:0.5; text-decoration:line-through;' : ''}">
-              ${isIncome ? '+' : '-'}${kip(tx.amount)}
+              ${isIncome ? '+' : '-'}${kip(tx.amount, tx.currency)}
             </div>
           </div>
           <div class="tx-row-foot">
@@ -2165,7 +2184,7 @@ function doPost(e) {
 
       setText('homeRecentTitle', `ລາຍການຫຼ້າສຸດ (ເດືອນ ${monthLabel} ${yr})`);
 
-      let list = monthTx.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      let list = monthTx.slice().sort(compareByRecordOrder);
       if (homeChip !== 'all') list = list.filter((t) => t.status === homeChip);
       list = list.slice(0, 8);
 
@@ -2189,7 +2208,7 @@ function doPost(e) {
         if (tp !== 'all' && t.type !== tp) return false;
         if (q && !`${t.code} ${t.title} ${t.requester} ${t.category} ${t.note || ''}`.toLowerCase().includes(q)) return false;
         return true;
-      });
+      }).sort(compareByRecordOrder);
 
       setHtml(
         'docsTxList',
@@ -2207,7 +2226,7 @@ function doPost(e) {
       if (u && u.displayName) sel.value = u.displayName;
     }
 
-    function syncFormByType(preferredStatus = '') {
+    function syncFormByType(preferredStatus = '', preferredCategory = '') {
       const type = getEl('txType')?.value || 'request';
       const statusSel = getEl('txStatus');
       const reqLabel = getEl('txRequesterLabel');
@@ -2216,6 +2235,14 @@ function doPost(e) {
       const catSel = getEl('txCategory');
       const idInput = getEl('txId');
       if (!statusSel) return;
+
+      const setCategoryOptions = (opts, defaultVal) => {
+        if (!catSel) return;
+        const list = preferredCategory && !opts.includes(preferredCategory) ? [preferredCategory, ...opts] : opts;
+        catSel.innerHTML = list.map((c) => `<option value="${c}">${c}</option>`).join('');
+        if (preferredCategory && list.includes(preferredCategory)) catSel.value = preferredCategory;
+        else if (!idInput || !idInput.value) catSel.value = defaultVal;
+      };
 
       if (type === 'income') {
         if (reqLabel) reqLabel.textContent = 'ຜູ້ບັນທຶກລາຍຮັບ';
@@ -2229,7 +2256,7 @@ function doPost(e) {
         `;
         const validIncomeStatuses = ['cash', 'transfer', 'salary', 'general'];
         statusSel.value = validIncomeStatuses.includes(preferredStatus) ? preferredStatus : 'cash';
-        if (catSel && (!idInput || !idInput.value)) catSel.value = 'ເງິນເດືອນ / ລາຍໄດ້ປະຈຳ';
+        setCategoryOptions(['ລາຍໄດ້ປະຈຳ', 'ລາຍໄດ້ເສີມ', 'ອຸດໜູນ', 'ອື່ນໆ'], 'ລາຍໄດ້ປະຈຳ');
       } else if (type === 'expense') {
         if (reqLabel) reqLabel.textContent = 'ຜູ້ບັນທຶກລາຍຈ່າຍ';
         if (titleLabel) titleLabel.textContent = 'ລາຍການ / ສິ່ງທີ່ຊື້ຫຼືຈ່າຍ';
@@ -2237,12 +2264,13 @@ function doPost(e) {
         statusSel.innerHTML = `
           <option value="paid">ຈ່າຍແລ້ວ</option>
           <option value="unpaid">ຄ້າງຈ່າຍ</option>
+          <option value="reviewing">ກຳລັງພິຈາລະນາ</option>
           <option value="urgent">ສຸກເສີນ</option>
           <option value="essential">ຈຳເປັນ</option>
         `;
-        const validExpenseStatuses = ['paid', 'unpaid', 'urgent', 'essential'];
+        const validExpenseStatuses = ['paid', 'unpaid', 'reviewing', 'urgent', 'essential'];
         statusSel.value = validExpenseStatuses.includes(preferredStatus) ? preferredStatus : 'paid';
-        if (catSel && (!idInput || !idInput.value)) catSel.value = 'ອາຫານ ແລະ ຂອງກິນ';
+        setCategoryOptions(['ອາຫານ ແລະ ເຄື່ອງດື່ມ', 'ເຄື່ອງໃຊ້', 'ສ້ອມແປງ', 'ສ່ວນຕົວ', 'ອື່ນໆ'], 'ອາຫານ ແລະ ເຄື່ອງດື່ມ');
       } else {
         if (reqLabel) reqLabel.textContent = 'ຊື່ຜູ້ເບີກຈ່າຍ';
         if (titleLabel) titleLabel.textContent = 'ຈຸດປະສົງ ຫຼື ລາຍການ';
@@ -2256,7 +2284,7 @@ function doPost(e) {
         `;
         const validRequestStatuses = ['pending', 'approved', 'paid', 'rejected', 'cancelled'];
         statusSel.value = validRequestStatuses.includes(preferredStatus) ? preferredStatus : 'pending';
-        if (catSel && (!idInput || !idInput.value)) catSel.value = 'ອາຫານ ແລະ ຂອງກິນ';
+        setCategoryOptions(['ອາຫານ ແລະ ເຄື່ອງດື່ມ', 'ເຄື່ອງໃຊ້', 'ສ້ອມແປງ', 'ສ່ວນຕົວ', 'ອື່ນໆ'], 'ອາຫານ ແລະ ເຄື່ອງດື່ມ');
       }
     }
 
@@ -2268,6 +2296,7 @@ function doPost(e) {
       syncFormByType(statusPreset);
       if (getEl('txDate')) getEl('txDate').value = getLocalTodayYmd();
       if (getEl('txAmount')) getEl('txAmount').value = '';
+      if (getEl('txCurrency')) getEl('txCurrency').value = 'LAK';
       if (getEl('txTitle')) getEl('txTitle').value = '';
       if (getEl('txUrgency')) getEl('txUrgency').value = '';
       if (getEl('txReceipt')) getEl('txReceipt').value = '';
@@ -2300,11 +2329,11 @@ function doPost(e) {
         const rawDateVal = getEl('txDate')?.value || '';
         const date = normalizeYmdDate(rawDateVal, getLocalTodayYmd());
         const amount = Number(getEl('txAmount')?.value || 0);
+        const currency = getEl('txCurrency')?.value || 'LAK';
         const title = (getEl('txTitle')?.value || '').trim();
-        const category = getEl('txCategory')?.value || 'ອື່ນໆ';
+        const category = getEl('txCategory')?.value || 'ສ່ວນຕົວ';
         const requester = getEl('txRequester')?.value || 'ສະມາຊິກ 1';
         const urgency = type === 'request' ? (getEl('txUrgency')?.value || '').trim() : '';
-        const receiptNo = (getEl('txReceipt')?.value || '').trim();
         const note = (getEl('txNote')?.value || '').trim();
         const u = me();
         const actorName = u ? u.displayName : requester;
@@ -2317,14 +2346,14 @@ function doPost(e) {
           if (idx !== -1) {
             const old = state.transactions[idx];
             const approver = type !== 'income' && ['approved', 'paid', 'rejected'].includes(status) ? old.approver || actorName : '';
-            state.transactions[idx] = normalizeTransaction({ ...old, type, status, date, amount, title, category, requester, approver, urgency, receiptNo, note });
+            state.transactions[idx] = normalizeTransaction({ ...old, type, status, date, amount, currency, title, category, requester, approver, urgency, note });
             logAction('ແກ້ໄຂລາຍການ', `${old.code} - ${title} (${date})`);
           }
         } else {
           const code = nextCode(type, date);
           const approver = type !== 'income' && ['approved', 'paid', 'rejected'].includes(status) ? actorName : '';
-          state.transactions.unshift(normalizeTransaction({ id: 't_' + Date.now(), code, type, status, title, amount, date, category, requester, approver, urgency, receiptNo, note }));
-          logAction('ສ້າງລາຍການ', `${code} - ${title} (${date}, ${kip(amount)})`);
+          state.transactions.unshift(normalizeTransaction({ id: 't_' + Date.now(), code, type, status, title, amount, currency, date, category, requester, approver, urgency, note }));
+          logAction('ສ້າງລາຍການ', `${code} - ${title} (${date}, ${kip(amount, currency)})`);
         }
 
         saveState();
@@ -2344,14 +2373,13 @@ function doPost(e) {
       getEl('txTypeField')?.classList.remove('hidden');
       if (getEl('txId')) getEl('txId').value = t.id;
       if (getEl('txType')) getEl('txType').value = t.type;
-      syncFormByType(t.status);
+      syncFormByType(t.status, t.category);
       if (getEl('txDate')) getEl('txDate').value = normalizeYmdDate(t.date, getLocalTodayYmd());
       if (getEl('txAmount')) getEl('txAmount').value = t.amount;
+      if (getEl('txCurrency')) getEl('txCurrency').value = t.currency || 'LAK';
       if (getEl('txTitle')) getEl('txTitle').value = t.title;
-      if (getEl('txCategory')) getEl('txCategory').value = t.category;
       if (getEl('txRequester')) getEl('txRequester').value = t.requester;
       if (getEl('txUrgency')) getEl('txUrgency').value = t.urgency || '';
-      if (getEl('txReceipt')) getEl('txReceipt').value = t.receiptNo || '';
       if (getEl('txNote')) getEl('txNote').value = t.note || '';
       setText('formHeading', `ແກ້ໄຂ ${t.code}`);
       getEl('cancelEditBtn')?.classList.remove('hidden');
@@ -2401,7 +2429,7 @@ function doPost(e) {
         title: titleDoc,
         subtitle: `ເລກທີ: ${t.code} • ວັນທີ: ${cleanDate}`,
         summaryCards: [
-          { label: 'ຈຳນວນເງິນ', value: kip(t.amount), color: isIncome ? '#1b6b45' : '#b83227', bg: '#f7f5f0' },
+          { label: 'ຈຳນວນເງິນ', value: kip(t.amount, t.currency), color: isIncome ? '#1b6b45' : '#b83227', bg: '#f7f5f0' },
           { label: 'ສະຖານະ', value: statusLabel(t.status), color: '#1e2421', bg: '#f7f5f0' }
         ],
         sections: [{
@@ -2428,7 +2456,7 @@ function doPost(e) {
           </div>
           <p style="margin-bottom:4px;"><strong>${isRequest ? 'ຈຸດປະສົງ ຫຼື ລາຍການ' : 'ລາຍການ'}:</strong> ${t.title}</p>
           <p style="margin-bottom:4px;"><strong>ໝວດໝູ່:</strong> ${t.category}</p>
-          <p style="margin-bottom:4px;"><strong>ຈຳນວນເງິນ:</strong> ${kip(t.amount)}</p>
+          <p style="margin-bottom:4px;"><strong>ຈຳນວນເງິນ:</strong> ${kip(t.amount, t.currency)}</p>
           <p style="margin-bottom:4px;"><strong>ສະຖານະ:</strong> ${statusLabel(t.status)}</p>
           <p style="margin-bottom:4px;"><strong>${isRequest ? 'ຊື່ຜູ້ເບີກຈ່າຍ' : 'ຜູ້ບັນທຶກ'}:</strong> ${t.requester}</p>
           ${isRequest && t.urgency ? `<p style="margin-bottom:4px;"><strong>ຄວາມຈຳເປັນ:</strong> ${t.urgency}</p>` : ''}
@@ -2479,8 +2507,8 @@ function doPost(e) {
       const yr = getSelectedYearValue();
 
       const allTx = state.transactions.map(normalizeTransaction);
-      const monthIncomeItems = allTx.filter((t) => extractYear(t) === yr && extractMonth(t) === safeMonth && isIncomeInScope(t));
-      const monthExpenseItems = allTx.filter((t) => extractYear(t) === yr && extractMonth(t) === safeMonth && isExpenseInScope(t));
+      const monthIncomeItems = allTx.filter((t) => extractYear(t) === yr && extractMonth(t) === safeMonth && isIncomeInScope(t)).sort(compareByRecordOrder);
+      const monthExpenseItems = allTx.filter((t) => extractYear(t) === yr && extractMonth(t) === safeMonth && isExpenseInScope(t)).sort(compareByRecordOrder);
 
       const totalMonthInc = monthIncomeItems.reduce((s, t) => s + Number(t.amount || 0), 0);
       const totalMonthExp = monthExpenseItems.reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -2515,14 +2543,14 @@ function doPost(e) {
           {
             heading: `1. ລາຍການລາຍຮັບພາຍໃນເດືອນ (${monthIncomeItems.length} ລາຍການ • ລວມ +${kip(totalMonthInc)})`,
             rows: monthIncomeItems.length
-              ? monthIncomeItems.map((it) => [`${formatDisplayDate(it.date)} • ${it.title} (${it.category})`, `+${kip(it.amount)}`])
+              ? monthIncomeItems.map((it) => [`${it.code} • ${formatDisplayDate(it.date)} • ${it.title} (${it.category})`, `+${kip(it.amount, it.currency)}`])
               : [['ບໍ່ມີລາຍການລາຍຮັບໃນເດືອນນີ້', kip(0)]],
             footer: ['ລວມລາຍຮັບປະຈຳເດືອນ', `+${kip(totalMonthInc)}`]
           },
           {
             heading: `2. ລາຍການລາຍຈ່າຍພາຍໃນເດືອນ (${monthExpenseItems.length} ລາຍການ • ລວມ -${kip(totalMonthExp)})`,
             rows: monthExpenseItems.length
-              ? monthExpenseItems.map((it) => [`${formatDisplayDate(it.date)} • ${it.title} (${it.category})`, `-${kip(it.amount)}`])
+              ? monthExpenseItems.map((it) => [`${it.code} • ${formatDisplayDate(it.date)} • ${it.title} (${it.category})`, `-${kip(it.amount, it.currency)}`])
               : [['ບໍ່ມີລາຍການລາຍຈ່າຍໃນເດືອນນີ້', kip(0)]],
             footer: ['ລວມລາຍຈ່າຍປະຈຳເດືອນ', `-${kip(totalMonthExp)}`]
           },
@@ -2551,8 +2579,8 @@ function doPost(e) {
       currentReportMode = 'year';
       const yr = getSelectedYearValue();
       const allTx = state.transactions.map(normalizeTransaction);
-      const yearIncomes = allTx.filter((t) => extractYear(t) === yr && isIncomeInScope(t));
-      const yearExpenses = allTx.filter((t) => extractYear(t) === yr && isExpenseInScope(t));
+      const yearIncomes = allTx.filter((t) => extractYear(t) === yr && isIncomeInScope(t)).sort(compareByRecordOrder);
+      const yearExpenses = allTx.filter((t) => extractYear(t) === yr && isExpenseInScope(t)).sort(compareByRecordOrder);
       const totalYearInc = yearIncomes.reduce((s, t) => s + Number(t.amount || 0), 0);
       const totalYearExp = yearExpenses.reduce((s, t) => s + Number(t.amount || 0), 0);
       const netYear = totalYearInc - totalYearExp;
@@ -2601,12 +2629,12 @@ function doPost(e) {
           }] : []),
           {
             heading: `3. ລາຍການລາຍຮັບທັງໝົດພາຍໃນປີ ${yr} (${yearIncomes.length} ລາຍການ)`,
-            rows: yearIncomes.length ? yearIncomes.map((it) => [`${formatDisplayDate(it.date)} • ${it.title} (${it.category})`, `+${kip(it.amount)}`]) : [['ບໍ່ມີລາຍຮັບ', kip(0)]],
+            rows: yearIncomes.length ? yearIncomes.map((it) => [`${it.code} • ${formatDisplayDate(it.date)} • ${it.title} (${it.category})`, `+${kip(it.amount, it.currency)}`]) : [['ບໍ່ມີລາຍຮັບ', kip(0)]],
             footer: [`ລວມລາຍຮັບປີ ${yr}`, `+${kip(totalYearInc)}`]
           },
           {
             heading: `4. ລາຍການລາຍຈ່າຍທັງໝົດພາຍໃນປີ ${yr} (${yearExpenses.length} ລາຍການ)`,
-            rows: yearExpenses.length ? yearExpenses.map((it) => [`${formatDisplayDate(it.date)} • ${it.title} (${it.category})`, `-${kip(it.amount)}`]) : [['ບໍ່ມີລາຍຈ່າຍ', kip(0)]],
+            rows: yearExpenses.length ? yearExpenses.map((it) => [`${it.code} • ${formatDisplayDate(it.date)} • ${it.title} (${it.category})`, `-${kip(it.amount, it.currency)}`]) : [['ບໍ່ມີລາຍຈ່າຍ', kip(0)]],
             footer: [`ລວມລາຍຈ່າຍປີ ${yr}`, `-${kip(totalYearExp)}`]
           }
         ],
@@ -2834,7 +2862,7 @@ function doPost(e) {
 
       setHtml('auditList', state.auditLogs.slice(0, 15).map((l) => `
         <div style="padding:6px 0; border-bottom:1px solid var(--line); font-size:12px;">
-          <strong>${l.actor}</strong> • ${l.action} — ${l.detail} <span style="color:var(--ink-soft);">(${l.time})</span>
+          <strong>${l.actor}</strong> • ${l.action} — ${l.detail} <span style="color:var(--ink-soft);">(${formatAuditTimestamp(l.time)})</span>
         </div>
       `).join(''));
     }
@@ -2902,7 +2930,7 @@ function doPost(e) {
         const d = await r.json();
         if (d.ok) {
           if (Array.isArray(d.transactions) && d.transactions.length) {
-            state.transactions = d.transactions.map(normalizeTransaction);
+            state.transactions = d.transactions.map(normalizeTransaction).sort(compareByRecordOrder);
             const latestMonth = extractMonth(state.transactions[0]);
             if (latestMonth) syncSelectedMonth(latestMonth);
           }
@@ -2961,9 +2989,9 @@ function doPost(e) {
     }
 
     function exportCSV() {
-      const h = ['Code', 'Date', 'Type', 'Status', 'Title', 'Category', 'Amount', 'Requester', 'Approver'];
-      const rows = state.transactions.map((t) =>
-        [t.code, formatDisplayDate(t.date), t.type, t.status, t.title, t.category, t.amount, t.requester, t.approver || '']
+      const h = ['Code', 'Date', 'Type', 'Status', 'Title', 'Category', 'Amount', 'Currency', 'Requester', 'Approver'];
+      const rows = state.transactions.slice().sort(compareByRecordOrder).map((t) =>
+        [t.code, formatDisplayDate(t.date), t.type, t.status, t.title, t.category, t.amount, t.currency || 'LAK', t.requester, t.approver || '']
           .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')
       );
       const csvText = '\ufeff' + [h.join(','), ...rows].join('\n');
