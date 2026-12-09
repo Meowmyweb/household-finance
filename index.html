@@ -1837,11 +1837,6 @@ function doPost(e) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function kip(amount) {
-      const n = Number(amount);
-      return '₭ ' + (Number.isFinite(n) ? n : 0).toLocaleString('en-US');
-    }
-
     function toast(msg) {
       const el = getEl('toast');
       if (el) {
@@ -2244,6 +2239,21 @@ function doPost(e) {
         else if (!idInput || !idInput.value) catSel.value = defaultVal;
       };
 
+      const expenseAndRequestCategories = [
+        'ອາຫານ ແລະ ເຄື່ອງດື່ມ',
+        'ເຄື່ອງໃຊ້',
+        'ສ້ອມແປງ',
+        'ສ່ວນຕົວ',
+        'ສຸຂະພາບ ແລະ ຢາ',
+        'ອິນເຕີເນັດ',
+        'ຄ່ານໍ້າ',
+        'ຄ່າໄຟ',
+        'ເຄື່ອງສຳອາງ',
+        'ເຄື່ອງນຸ່ງ',
+        'ເຄື່ອງຄົວ',
+        'ອື່ນໆ'
+      ];
+
       if (type === 'income') {
         if (reqLabel) reqLabel.textContent = 'ຜູ້ບັນທຶກລາຍຮັບ';
         if (titleLabel) titleLabel.textContent = 'ລາຍການ / ສິ່ງທີ່ຊື້ຫຼືຈ່າຍ';
@@ -2270,7 +2280,7 @@ function doPost(e) {
         `;
         const validExpenseStatuses = ['paid', 'unpaid', 'reviewing', 'urgent', 'essential'];
         statusSel.value = validExpenseStatuses.includes(preferredStatus) ? preferredStatus : 'paid';
-        setCategoryOptions(['ອາຫານ ແລະ ເຄື່ອງດື່ມ', 'ເຄື່ອງໃຊ້', 'ສ້ອມແປງ', 'ສ່ວນຕົວ', 'ອື່ນໆ'], 'ອາຫານ ແລະ ເຄື່ອງດື່ມ');
+        setCategoryOptions(expenseAndRequestCategories, 'ອາຫານ ແລະ ເຄື່ອງດື່ມ');
       } else {
         if (reqLabel) reqLabel.textContent = 'ຊື່ຜູ້ເບີກຈ່າຍ';
         if (titleLabel) titleLabel.textContent = 'ຈຸດປະສົງ ຫຼື ລາຍການ';
@@ -2284,7 +2294,7 @@ function doPost(e) {
         `;
         const validRequestStatuses = ['pending', 'approved', 'paid', 'rejected', 'cancelled'];
         statusSel.value = validRequestStatuses.includes(preferredStatus) ? preferredStatus : 'pending';
-        setCategoryOptions(['ອາຫານ ແລະ ເຄື່ອງດື່ມ', 'ເຄື່ອງໃຊ້', 'ສ້ອມແປງ', 'ສ່ວນຕົວ', 'ອື່ນໆ'], 'ອາຫານ ແລະ ເຄື່ອງດື່ມ');
+        setCategoryOptions(expenseAndRequestCategories, 'ອາຫານ ແລະ ເຄື່ອງດື່ມ');
       }
     }
 
